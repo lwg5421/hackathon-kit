@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "KR"; src: url("file:///C:/Windows/Fonts/NotoSansKR-VF.ttf"); font-weight: 100 900; }
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#111;font-family:"KR",sans-serif}
+#bg{position:absolute;inset:0;background:url("photo.jpg") center/cover;transform-origin:50% 50%}
+#shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.72) 100%)}
+#cap{position:absolute;left:160px;right:160px;bottom:120px;font-size:64px;font-weight:700;line-height:1.3;color:#fff;letter-spacing:-1px}
+#cap span{opacity:.35}
+#cap span.on{opacity:1}
+#big{position:absolute;left:160px;top:170px;font-size:220px;font-weight:900;color:#fff;letter-spacing:-6px}
+</style></head>
+<body><div id="bg"></div><div id="shade"></div><div id="big"></div><div id="cap"></div>
+<script>
+// TIMELINE은 build.py가 채운다: [{start, end, text, words:[{t,d,w}]}]
+const TIMELINE = /*TIMELINE*/[];
+const DURATION = /*DURATION*/0;
+const ease = x => x<0?0:x>1?1:(1-Math.cos(Math.PI*x))/2;
+window.seek = function(t){
+  // 켄 번스: 전체 길이 동안 1.00 → 1.12 확대, 왼쪽으로 40px 이동
+  const k = ease(t/DURATION);
+  document.getElementById('bg').style.transform = `scale(${1+0.12*k}) translateX(${-40*k}px)`;
+  // 현재 대사
+  let cur = null; for (const s of TIMELINE) if (t >= s.start - 0.15 && t < s.end + 0.35) cur = s;
+  const cap = document.getElementById('cap');
+  if (!cur){ cap.innerHTML=''; } else {
+    const local = t - cur.start;
+    cap.innerHTML = cur.words.map(w => `<span class="${local >= w.t ? 'on':''}">${w.w}</span>`).join(' ');
+    cap.style.opacity = Math.min(1, (t-(cur.start-0.15))/0.2);
+  }
+  // 마지막 대사에서 큰 숫자
+  const last = TIMELINE[TIMELINE.length-1];
+  const big = document.getElementById('big');
+  const a = last ? ease((t-last.start)/0.5) : 0;
+  big.textContent = '1일 → 10분';
+  big.style.opacity = a; big.style.transform = `translateY(${(1-a)*30}px)`;
+};
+window.seek(0);
+</script></body></html>
