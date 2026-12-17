@@ -1,0 +1,74 @@
+[
+  {
+    "id": "S1",
+    "기준": "장면 1 홈: AI 처리 94건, 정상 통과 71, 사람이 결정할 건 23, 확정 대기 3, 업무 3개 표",
+    "status": "통과",
+    "evidence": "demo_test '장면1 홈' 통과, shots/scene1.png"
+  },
+  {
+    "id": "S2",
+    "기준": "장면 2: 지원금 조건표에 'AI 초안 · 오늘 08:30 읽음', 기한 2026-12-24, 인용 불일치 0",
+    "status": "통과",
+    "evidence": "demo_test 장면2 3항목 통과, shots/scene2.png"
+  },
+  {
+    "id": "S3",
+    "기준": "장면 3: 확정 후 22·15·3, 바뀐 건 9, P-2612003 근거 + AI 보완 요청 문구",
+    "status": "통과",
+    "evidence": "demo_test 장면3, live_test '문구 실시간 작성' 통과"
+  },
+  {
+    "id": "S4",
+    "기준": "장면 4: 기한 12-26 → 25·12·3, 바뀐 건 3, 담당자 수정 표시",
+    "status": "통과",
+    "evidence": "demo_test 장면4 통과"
+  },
+  {
+    "id": "S5",
+    "기준": "장면 5: 보류 3건, P-2612034 예외 승인, '40건 중 직접 확인할 건 15건', CSV 41줄·BOM",
+    "status": "통과",
+    "evidence": "demo_test 장면5·CSV 통과"
+  },
+  {
+    "id": "S6",
+    "기준": "장면 6: 출고 서류 확정 후 9·14·1, 바뀐 건 8, D-122306 탁송 근거·문구 / 인센티브 확정 20·8·2",
+    "status": "통과",
+    "evidence": "demo_test 장면6·인센티브 통과, shots/scene6.png"
+  },
+  {
+    "id": "LIVE",
+    "기준": "서버 켠 상태: 연결 표시 실시간, 공문 실시간 읽기 30초 안, 정답 값, 늦은 답 무시",
+    "status": "통과",
+    "evidence": "시험/live_test.py(제출 사본 서버) 모두 통과, 공문 읽기 16초"
+  },
+  {
+    "id": "DATA",
+    "기준": "make_demo.py → all_data.json(지원금 40, 출고 24, 인센티브 30), build_data.py → app/data.js",
+    "status": "통과",
+    "evidence": "demo_test 숫자 전부 일치"
+  },
+  {
+    "id": "CHECK",
+    "기준": "check.py 문제 0개, 데모 자동 시험 2회 연속 통과",
+    "status": "통과",
+    "evidence": "check.py 문제 0개(11:08 UTC), demo_test 2회 연속 '모두 통과', ai_mock_test 통과"
+  },
+  {
+    "id": "DECK",
+    "기준": "덱 12장 숫자가 원본.md와 같고 홈·세 업무 구조를 보여 준다",
+    "status": "통과",
+    "evidence": "Canva DAHd-9Ql-dU 수정 후 PDF 텍스트에서 옛 숫자 0건, 최종제출/기획서.pptx·pdf"
+  },
+  {
+    "id": "SCRIPT",
+    "기준": "대본 5분 안(글자 수 시간표), 6장면, 실시간 AI 줄 포함",
+    "status": "통과",
+    "evidence": "발표/대본.md 시간표: 끝 4:20, 남는 40초"
+  },
+  {
+    "id": "BACKUP",
+    "기준": "최종제출 ZIP + 기록 브랜치 push",
+    "status": "통과",
+    "evidence": "ZIP 생성·records 브랜치 push 후 갱신"
+  }
+]

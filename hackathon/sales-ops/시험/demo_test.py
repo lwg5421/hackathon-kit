@@ -1,0 +1,68 @@
+# 데모 순서대로 눌러 숫자를 원본.md 와 대조한다. 사용: python3 시험/demo_test.py
+import os, pathlib, sys, re
+from playwright.sync_api import sync_playwright
+R = pathlib.Path(__file__).resolve().parent.parent
+url = (R / "app" / "index.html").as_uri()
+def summ(pg):
+    t = pg.locator("#summary").inner_text()
+    g = lambda k: int(re.search(k + r"\s+(\d+)", t).group(1))
+    out = (g("정상"), g("확인 필요"), g("보류"))
+    m = re.search(r"판정이 바뀐 건\s+(\d+)", t)
+    return out, (int(m.group(1)) if m else None), t
+fails = []
+def expect(name, got, want):
+    ok = got == want; print(("통과 " if ok else "실패 ") + name, got, "(기대", want, ")")
+    if not ok: fails.append(name)
+with sync_playwright() as p:
+    kw = {"executable_path": os.environ["CHROME_PATH"]} if os.environ.get("CHROME_PATH") else {}
+    b = p.chromium.launch(**kw); ctx = b.new_context(accept_downloads=True, viewport={"width": 1440, "height": 900})
+    pg = ctx.new_page(); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: m.type == "error" and errs.append(m.text))
+    pg.goto(url)
+    kp = pg.locator(".kpis").inner_text().replace("\n", " ")
+    expect("장면1 홈: 처리 94·정상 71·결정 23·확정 대기 3", all(x in kp for x in ["94", "71", "23", "3"]), True)
+    pg.click('button[data-nav="subsidy"]')
+    c, ch, _ = summ(pg); expect("지원금 처음 판정", c, (31, 6, 3))
+    pg.click("#noticeBtn")
+    expect("장면2 AI 초안 표시", pg.locator("#aiTag").inner_text(), "AI 초안 · 오늘 08:30 읽음")
+    expect("장면2 초안 출고 기한", pg.locator('[data-k="deliveryBy"]').input_value(), "2026-12-24")
+    expect("장면2 인용 불일치 없음", pg.locator(".warnq").count(), 0)
+    pg.click("#confirmBtn")
+    c, ch, _ = summ(pg); expect("장면3 새 공문 판정", c, (22, 15, 3)); expect("장면3 바뀐 건", ch, 9)
+    expect("장면3 확정 뒤 바뀐 건 목록", pg.locator("#rows tr").count(), 9)
+    pg.click('tr[data-id="P-2612003"]')
+    expect("장면3 근거 문장", "신청액 1,500,000원 > 한도 1,000,000원" in pg.locator("#detail").inner_text(), True)
+    msg = pg.locator("#msgText").input_value()
+    expect("장면3 AI 보완 요청 문구(저장본)", "P-2612003" in msg and "1,000,000" in msg, True)
+    pg.click("#tabRules"); pg.fill('[data-k="deliveryBy"]', "2026-12-26"); pg.click("#confirmBtn")
+    c, ch, _ = summ(pg); expect("장면4 기한 수정 판정", c, (25, 12, 3)); expect("장면4 바뀐 건", ch, 3)
+    expect("장면4 담당자 수정 표시", "담당자 수정: AI 초안 2026-12-24 → 2026-12-26" in pg.locator("#ruleRows").inner_text(), True)
+    pg.click("#tabInbox"); pg.click('[data-filter="hold"]')
+    expect("장면5 보류 3건", pg.locator("#rows tr").count(), 3)
+    pg.click('tr[data-id="P-2612034"]'); pg.fill("#memo", "DMS 차량 정보에서 X3 20d 확인"); pg.click('[data-decide="예외 승인"]')
+    _, _, t = summ(pg); expect("장면5 직접 확인할 건", "40건 중 직접 확인할 건 15건" in t.replace("\n", " ").replace("15 건","15건"), True)
+    pg.click('[data-filter="all"]'); pg.click('tr[data-id="P-2612003"]'); pg.click('[data-decide="보완 요청"]')
+    with pg.expect_download() as d: pg.click("#exportBtn")
+    path = d.value.path(); raw = pathlib.Path(path).read_bytes()
+    lines = raw.decode("utf-8-sig").split("\r\n")
+    expect("CSV BOM", raw[:3] == b"\xef\xbb\xbf", True); expect("CSV 줄 수", len(lines), 41)
+    expect("CSV 파일명", d.value.suggested_filename, "지원금_정산_2026-12-17.csv")
+    expect("CSV 예외 승인 기록", any("P-2612034" in l and "예외 승인" in l for l in lines), True)
+    expect("CSV 보완 요청 문구", any("P-2612003" in l and "보완 요청" in l and "[보완 요청]" in l for l in lines), True)
+    # 장면 6: 홈 → 다른 업무(같은 엔진)
+    pg.click('button[data-nav="home"]')
+    expect("홈: 지원금 확정 반영(확정 대기 2)", "확정 대기" in pg.locator(".kpis").inner_text() and pg.locator(".kpi").nth(3).inner_text().replace("\n","").endswith("2건"), True)
+    pg.click('tr[data-nav="delivery"] .btn'); pg.click("#noticeBtn")
+    expect("출고 초안 탁송 5일", pg.locator('[data-k="leadDays"]').input_value(), "5")
+    pg.click("#confirmBtn")
+    c, ch, _ = summ(pg); expect("장면6 출고 서류 판정", c, (9, 14, 1)); expect("장면6 바뀐 건", ch, 8)
+    pg.click('tr[data-id="D-122306"]')
+    expect("장면6 근거·문구", "출고 3일 전(기준 5일 전까지)" in pg.locator("#detail").inner_text() and "D-122306" in pg.locator("#msgText").input_value(), True)
+    pg.click('button[data-nav="incentive"]'); pg.click("#noticeBtn"); pg.click("#confirmBtn")
+    c, ch, _ = summ(pg); expect("인센티브 확정 뒤", c, (20, 8, 2))
+    pg.keyboard.press("0"); expect("초기화 후 홈", pg.locator("#viewHome").is_visible(), True)
+    for n in range(1, 7):
+        pg.keyboard.press(str(n)); pg.wait_for_timeout(100)
+    expect("콘솔 오류", errs, [])
+    b.close()
+print("결과:", "모두 통과" if not fails else "실패 " + ", ".join(fails)); sys.exit(1 if fails else 0)

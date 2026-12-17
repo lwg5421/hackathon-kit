@@ -1,0 +1,1540 @@
+{
+ "subsidy": [
+  {
+   "id": "P-2612001",
+   "branch": "북부점",
+   "sc": "정다은",
+   "customer": "박*하",
+   "model": "520i",
+   "contractNo": "C26-4101",
+   "contractDate": "2026-12-01",
+   "deliveryDate": "2026-12-05",
+   "delivered": true,
+   "amount": 1500000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612002",
+   "branch": "남부점",
+   "sc": "윤하린",
+   "customer": "한*윤",
+   "model": "530e",
+   "contractNo": "C26-4102",
+   "contractDate": "2026-12-08",
+   "deliveryDate": "2026-12-15",
+   "delivered": true,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612003",
+   "branch": "동부점",
+   "sc": "강태오",
+   "customer": "이*준",
+   "model": "X3 20d",
+   "contractNo": "C26-4103",
+   "contractDate": "2026-12-15",
+   "deliveryDate": "2026-12-22",
+   "delivered": false,
+   "amount": 1500000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612004",
+   "branch": "서부점",
+   "sc": "한유나",
+   "customer": "서*지",
+   "model": "iX1",
+   "contractNo": "C26-4104",
+   "contractDate": "2026-12-06",
+   "deliveryDate": "2026-12-12",
+   "delivered": true,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612005",
+   "branch": "북부점",
+   "sc": "정다은",
+   "customer": "이*서",
+   "model": "i4 eDrive40",
+   "contractNo": "C26-4105",
+   "contractDate": "2026-12-13",
+   "deliveryDate": "2026-12-25",
+   "delivered": false,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612006",
+   "branch": "남부점",
+   "sc": "윤하린",
+   "customer": "이*민",
+   "model": "520i",
+   "contractNo": "C26-4106",
+   "contractDate": "2026-12-04",
+   "deliveryDate": "2026-12-09",
+   "delivered": true,
+   "amount": 1500000,
+   "docs": [
+    "계약서",
+    "지원금 신청서"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612007",
+   "branch": "동부점",
+   "sc": "강태오",
+   "customer": "오*우",
+   "model": "530e",
+   "contractNo": "C26-4107",
+   "contractDate": "2026-12-11",
+   "deliveryDate": "2026-12-19",
+   "delivered": false,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612008",
+   "branch": "서부점",
+   "sc": "한유나",
+   "customer": "서*진",
+   "model": "X3 20d",
+   "contractNo": "C26-4108",
+   "contractDate": "2026-12-02",
+   "deliveryDate": "2026-12-28",
+   "delivered": false,
+   "amount": 1500000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612009",
+   "branch": "북부점",
+   "sc": "정다은",
+   "customer": "송*준",
+   "model": "iX1",
+   "contractNo": "C26-4109",
+   "contractDate": "2026-12-09",
+   "deliveryDate": "2026-12-16",
+   "delivered": true,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612010",
+   "branch": "남부점",
+   "sc": "윤하린",
+   "customer": "안*현",
+   "model": "i4 eDrive40",
+   "contractNo": "C26-4110",
+   "contractDate": "2026-12-16",
+   "deliveryDate": "2026-12-26",
+   "delivered": false,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612011",
+   "branch": "동부점",
+   "sc": "강태오",
+   "customer": "최*윤",
+   "model": "520i",
+   "contractNo": "C26-4111",
+   "contractDate": "2026-12-07",
+   "deliveryDate": "2026-12-13",
+   "delivered": true,
+   "amount": 1500000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612012",
+   "branch": "서부점",
+   "sc": "한유나",
+   "customer": "권*수",
+   "model": "530e",
+   "contractNo": "C26-4112",
+   "contractDate": "2026-12-14",
+   "deliveryDate": "",
+   "delivered": false,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": "출고 일정 미확정"
+  },
+  {
+   "id": "P-2612013",
+   "branch": "북부점",
+   "sc": "정다은",
+   "customer": "장*현",
+   "model": "X3 20d",
+   "contractNo": "C26-4113",
+   "contractDate": "2026-12-05",
+   "deliveryDate": "2026-12-10",
+   "delivered": true,
+   "amount": 1500000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612014",
+   "branch": "남부점",
+   "sc": "윤하린",
+   "customer": "조*지",
+   "model": "iX1",
+   "contractNo": "C26-4114",
+   "contractDate": "2026-12-12",
+   "deliveryDate": "2026-12-20",
+   "delivered": false,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612015",
+   "branch": "동부점",
+   "sc": "강태오",
+   "customer": "오*하",
+   "model": "i4 eDrive40",
+   "contractNo": "C26-4115",
+   "contractDate": "2026-12-03",
+   "deliveryDate": "2026-12-29",
+   "delivered": false,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612016",
+   "branch": "서부점",
+   "sc": "한유나",
+   "customer": "최*진",
+   "model": "520i",
+   "contractNo": "C26-4116",
+   "contractDate": "2026-12-10",
+   "deliveryDate": "2026-12-17",
+   "delivered": true,
+   "amount": 2200000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612017",
+   "branch": "북부점",
+   "sc": "정다은",
+   "customer": "윤*수",
+   "model": "530e",
+   "contractNo": "C26-4117",
+   "contractDate": "2026-12-01",
+   "deliveryDate": "2026-12-11",
+   "delivered": true,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612018",
+   "branch": "남부점",
+   "sc": "윤하린",
+   "customer": "최*우",
+   "model": "X3 20d",
+   "contractNo": "C26-4118",
+   "contractDate": "2026-12-08",
+   "deliveryDate": "2026-12-14",
+   "delivered": true,
+   "amount": 1000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612019",
+   "branch": "동부점",
+   "sc": "강태오",
+   "customer": "윤*진",
+   "model": "iX1",
+   "contractNo": "C26-4119",
+   "contractDate": "2026-12-15",
+   "deliveryDate": "2026-12-22",
+   "delivered": false,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612020",
+   "branch": "서부점",
+   "sc": "한유나",
+   "customer": "송*민",
+   "model": "X5 40i",
+   "contractNo": "C26-4120",
+   "contractDate": "2026-12-06",
+   "deliveryDate": "2026-12-11",
+   "delivered": true,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612021",
+   "branch": "북부점",
+   "sc": "정다은",
+   "customer": "임*윤",
+   "model": "520i",
+   "contractNo": "C26-4121",
+   "contractDate": "2026-12-13",
+   "deliveryDate": "2026-12-21",
+   "delivered": false,
+   "amount": 1500000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612022",
+   "branch": "남부점",
+   "sc": "윤하린",
+   "customer": "김*우",
+   "model": "530e",
+   "contractNo": "C26-4122",
+   "contractDate": "2026-12-04",
+   "deliveryDate": "2026-12-27",
+   "delivered": false,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612023",
+   "branch": "동부점",
+   "sc": "강태오",
+   "customer": "박*연",
+   "model": "X3 20d",
+   "contractNo": "C26-4123",
+   "contractDate": "2026-12-11",
+   "deliveryDate": "2026-12-18",
+   "delivered": false,
+   "amount": 1000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612024",
+   "branch": "서부점",
+   "sc": "한유나",
+   "customer": "류*진",
+   "model": "iX1",
+   "contractNo": "C26-4124",
+   "contractDate": "2026-12-02",
+   "deliveryDate": "2026-12-12",
+   "delivered": true,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612025",
+   "branch": "북부점",
+   "sc": "정다은",
+   "customer": "한*하",
+   "model": "i4 eDrive40",
+   "contractNo": "C26-4125",
+   "contractDate": "2026-12-09",
+   "deliveryDate": "2026-12-15",
+   "delivered": true,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612026",
+   "branch": "남부점",
+   "sc": "윤하린",
+   "customer": "서*연",
+   "model": "520i",
+   "contractNo": "C26-4126",
+   "contractDate": "2026-12-16",
+   "deliveryDate": "2026-12-22",
+   "delivered": false,
+   "amount": 1500000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612027",
+   "branch": "동부점",
+   "sc": "강태오",
+   "customer": "안*수",
+   "model": "530e",
+   "contractNo": "C26-4127",
+   "contractDate": "2026-12-07",
+   "deliveryDate": "2026-12-25",
+   "delivered": false,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612028",
+   "branch": "서부점",
+   "sc": "한유나",
+   "customer": "신*윤",
+   "model": "X3 20d",
+   "contractNo": "C26-4128",
+   "contractDate": "2026-12-14",
+   "deliveryDate": "2026-12-22",
+   "delivered": false,
+   "amount": 1000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612029",
+   "branch": "북부점",
+   "sc": "정다은",
+   "customer": "황*윤",
+   "model": "iX1",
+   "contractNo": "C26-4129",
+   "contractDate": "2026-12-05",
+   "deliveryDate": "",
+   "delivered": false,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": "차량 배정 대기"
+  },
+  {
+   "id": "P-2612030",
+   "branch": "남부점",
+   "sc": "윤하린",
+   "customer": "홍*하",
+   "model": "i4 eDrive40",
+   "contractNo": "C26-4130",
+   "contractDate": "2026-12-12",
+   "deliveryDate": "2026-12-19",
+   "delivered": false,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612031",
+   "branch": "동부점",
+   "sc": "강태오",
+   "customer": "이*우",
+   "model": "520i",
+   "contractNo": "C26-4131",
+   "contractDate": "2026-12-03",
+   "deliveryDate": "2026-12-13",
+   "delivered": true,
+   "amount": 1500000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612032",
+   "branch": "서부점",
+   "sc": "한유나",
+   "customer": "조*윤",
+   "model": "530e",
+   "contractNo": "C26-4132",
+   "contractDate": "2026-12-10",
+   "deliveryDate": "2026-12-30",
+   "delivered": false,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612033",
+   "branch": "북부점",
+   "sc": "정다은",
+   "customer": "오*진",
+   "model": "X3 20d",
+   "contractNo": "C26-4133",
+   "contractDate": "2026-12-01",
+   "deliveryDate": "2026-12-10",
+   "delivered": true,
+   "amount": 1000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612034",
+   "branch": "남부점",
+   "sc": "윤하린",
+   "customer": "장*연",
+   "model": "X3",
+   "contractNo": "C26-4134",
+   "contractDate": "2026-12-08",
+   "deliveryDate": "2026-12-13",
+   "delivered": true,
+   "amount": 1000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": "DMS 차종 표기 'X3' (세부 모델 없음)"
+  },
+  {
+   "id": "P-2612035",
+   "branch": "동부점",
+   "sc": "강태오",
+   "customer": "송*준",
+   "model": "i4 eDrive40",
+   "contractNo": "C26-4135",
+   "contractDate": "2026-12-15",
+   "deliveryDate": "2026-12-22",
+   "delivered": false,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612036",
+   "branch": "서부점",
+   "sc": "한유나",
+   "customer": "황*서",
+   "model": "520i",
+   "contractNo": "C26-4136",
+   "contractDate": "2026-12-06",
+   "deliveryDate": "2026-12-10",
+   "delivered": true,
+   "amount": 1500000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612037",
+   "branch": "북부점",
+   "sc": "정다은",
+   "customer": "황*현",
+   "model": "530e",
+   "contractNo": "C26-4113",
+   "contractDate": "2026-12-13",
+   "deliveryDate": "2026-12-20",
+   "delivered": false,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612038",
+   "branch": "남부점",
+   "sc": "윤하린",
+   "customer": "송*수",
+   "model": "X3 20d",
+   "contractNo": "C26-4138",
+   "contractDate": "2026-12-04",
+   "deliveryDate": "2026-12-14",
+   "delivered": true,
+   "amount": 1000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612039",
+   "branch": "동부점",
+   "sc": "강태오",
+   "customer": "강*우",
+   "model": "iX1",
+   "contractNo": "C26-4139",
+   "contractDate": "2026-11-28",
+   "deliveryDate": "2026-12-17",
+   "delivered": true,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  },
+  {
+   "id": "P-2612040",
+   "branch": "서부점",
+   "sc": "한유나",
+   "customer": "장*도",
+   "model": "i4 eDrive40",
+   "contractNo": "C26-4140",
+   "contractDate": "2026-12-02",
+   "deliveryDate": "2026-12-11",
+   "delivered": true,
+   "amount": 2000000,
+   "docs": [
+    "계약서",
+    "지원금 신청서",
+    "신분증 사본"
+   ],
+   "note": ""
+  }
+ ],
+ "delivery": [
+  {
+   "id": "D-121801",
+   "branch": "북부점",
+   "sc": "정다은",
+   "customer": "송*지",
+   "model": "520i",
+   "type": "개인",
+   "deliveryDate": "2026-12-18",
+   "consignReq": "2026-12-12",
+   "unpaid": 0,
+   "vin": "WBA51000",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장",
+    "보험 가입 증명"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-121902",
+   "branch": "남부점",
+   "sc": "오세진",
+   "customer": "최*진",
+   "model": "X3 20d",
+   "type": "개인",
+   "deliveryDate": "2026-12-19",
+   "consignReq": "2026-12-13",
+   "unpaid": 0,
+   "vin": "WBA51037",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-122003",
+   "branch": "동부점",
+   "sc": "강태오",
+   "customer": "김*서",
+   "model": "i4 eDrive40",
+   "type": "법인",
+   "deliveryDate": "2026-12-20",
+   "consignReq": "2026-12-14",
+   "unpaid": 0,
+   "vin": "WBA51074",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장",
+    "사업자등록증",
+    "보험 가입 증명"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-122104",
+   "branch": "서부점",
+   "sc": "임도윤",
+   "customer": "박*진",
+   "model": "530e",
+   "type": "개인",
+   "deliveryDate": "2026-12-21",
+   "consignReq": "2026-12-15",
+   "unpaid": 1200000,
+   "vin": "WBA51111",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장",
+    "보험 가입 증명"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-122205",
+   "branch": "북부점",
+   "sc": "최민석",
+   "customer": "이*현",
+   "model": "iX1",
+   "type": "리스",
+   "deliveryDate": "2026-12-22",
+   "consignReq": "2026-12-16",
+   "unpaid": 0,
+   "vin": "WBA51148",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장",
+    "리스 승인서"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-122306",
+   "branch": "남부점",
+   "sc": "윤하린",
+   "customer": "정*윤",
+   "model": "520i",
+   "type": "개인",
+   "deliveryDate": "2026-12-23",
+   "consignReq": "2026-12-20",
+   "unpaid": 0,
+   "vin": "WBA51185",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장",
+    "보험 가입 증명"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-122407",
+   "branch": "동부점",
+   "sc": "서지민",
+   "customer": "황*윤",
+   "model": "X3 20d",
+   "type": "개인",
+   "deliveryDate": "2026-12-24",
+   "consignReq": "2026-12-18",
+   "unpaid": 0,
+   "vin": "WBA51222",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장",
+    "보험 가입 증명"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-121808",
+   "branch": "서부점",
+   "sc": "한유나",
+   "customer": "류*지",
+   "model": "i4 eDrive40",
+   "type": "개인",
+   "deliveryDate": "2026-12-18",
+   "consignReq": "2026-12-12",
+   "unpaid": 0,
+   "vin": "WBA51259",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-121909",
+   "branch": "북부점",
+   "sc": "정다은",
+   "customer": "김*수",
+   "model": "530e",
+   "type": "법인",
+   "deliveryDate": "2026-12-19",
+   "consignReq": "2026-12-22",
+   "unpaid": 0,
+   "vin": "WBA51296",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장",
+    "사업자등록증",
+    "보험 가입 증명"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-122010",
+   "branch": "남부점",
+   "sc": "오세진",
+   "customer": "류*하",
+   "model": "iX1",
+   "type": "개인",
+   "deliveryDate": "2026-12-20",
+   "consignReq": "2026-12-14",
+   "unpaid": 0,
+   "vin": "WBA51333",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장",
+    "보험 가입 증명"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-122111",
+   "branch": "동부점",
+   "sc": "강태오",
+   "customer": "서*도",
+   "model": "520i",
+   "type": "리스",
+   "deliveryDate": "2026-12-21",
+   "consignReq": "2026-12-15",
+   "unpaid": 300000,
+   "vin": "WBA51370",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장",
+    "리스 승인서"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-122212",
+   "branch": "서부점",
+   "sc": "임도윤",
+   "customer": "김*준",
+   "model": "X3 20d",
+   "type": "개인",
+   "deliveryDate": "2026-12-22",
+   "consignReq": "2026-12-16",
+   "unpaid": 0,
+   "vin": "WBA51407",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장",
+    "보험 가입 증명"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-122313",
+   "branch": "북부점",
+   "sc": "최민석",
+   "customer": "황*윤",
+   "model": "i4 eDrive40",
+   "type": "개인",
+   "deliveryDate": "2026-12-23",
+   "consignReq": "2026-12-19",
+   "unpaid": 0,
+   "vin": "WBA51444",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장",
+    "보험 가입 증명"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-122414",
+   "branch": "남부점",
+   "sc": "윤하린",
+   "customer": "정*현",
+   "model": "530e",
+   "type": "개인",
+   "deliveryDate": "2026-12-24",
+   "consignReq": "2026-12-18",
+   "unpaid": 0,
+   "vin": "WBA51481",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-121815",
+   "branch": "동부점",
+   "sc": "서지민",
+   "customer": "홍*도",
+   "model": "iX1",
+   "type": "법인",
+   "deliveryDate": "2026-12-18",
+   "consignReq": "2026-12-12",
+   "unpaid": 0,
+   "vin": "WBA51518",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장",
+    "보험 가입 증명"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-121916",
+   "branch": "서부점",
+   "sc": "한유나",
+   "customer": "홍*우",
+   "model": "520i",
+   "type": "개인",
+   "deliveryDate": "2026-12-19",
+   "consignReq": "",
+   "unpaid": 0,
+   "vin": "WBA51555",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장",
+    "보험 가입 증명"
+   ],
+   "note": "탁송 업체 미정"
+  },
+  {
+   "id": "D-122017",
+   "branch": "북부점",
+   "sc": "정다은",
+   "customer": "황*진",
+   "model": "X3 20d",
+   "type": "리스",
+   "deliveryDate": "2026-12-20",
+   "consignReq": "2026-12-14",
+   "unpaid": 0,
+   "vin": "WBA51592",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장",
+    "리스 승인서"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-122118",
+   "branch": "남부점",
+   "sc": "오세진",
+   "customer": "서*진",
+   "model": "i4 eDrive40",
+   "type": "개인",
+   "deliveryDate": "2026-12-21",
+   "consignReq": "2026-12-15",
+   "unpaid": 0,
+   "vin": "WBA51629",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장",
+    "보험 가입 증명"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-122219",
+   "branch": "동부점",
+   "sc": "강태오",
+   "customer": "권*지",
+   "model": "530e",
+   "type": "개인",
+   "deliveryDate": "2026-12-22",
+   "consignReq": "2026-12-16",
+   "unpaid": 0,
+   "vin": "WBA51666",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장",
+    "보험 가입 증명"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-122320",
+   "branch": "서부점",
+   "sc": "임도윤",
+   "customer": "홍*지",
+   "model": "iX1",
+   "type": "개인",
+   "deliveryDate": "2026-12-23",
+   "consignReq": "2026-12-17",
+   "unpaid": 0,
+   "vin": "WBA51074",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-122421",
+   "branch": "북부점",
+   "sc": "최민석",
+   "customer": "윤*도",
+   "model": "520i",
+   "type": "법인",
+   "deliveryDate": "2026-12-24",
+   "consignReq": "2026-12-18",
+   "unpaid": 0,
+   "vin": "WBA51740",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장",
+    "사업자등록증",
+    "보험 가입 증명"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-121822",
+   "branch": "남부점",
+   "sc": "윤하린",
+   "customer": "조*진",
+   "model": "X3 20d",
+   "type": "개인",
+   "deliveryDate": "2026-12-18",
+   "consignReq": "2026-12-12",
+   "unpaid": 0,
+   "vin": "WBA51777",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "보험 가입 증명"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-121923",
+   "branch": "동부점",
+   "sc": "서지민",
+   "customer": "김*도",
+   "model": "i4 eDrive40",
+   "type": "리스",
+   "deliveryDate": "2026-12-19",
+   "consignReq": "2026-12-13",
+   "unpaid": 0,
+   "vin": "WBA51814",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장",
+    "리스 승인서"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D-122024",
+   "branch": "서부점",
+   "sc": "한유나",
+   "customer": "송*도",
+   "model": "530e",
+   "type": "개인",
+   "deliveryDate": "2026-12-20",
+   "consignReq": "2026-12-14",
+   "unpaid": 0,
+   "vin": "WBA51851",
+   "docs": [
+    "계약서",
+    "잔금 입금 확인",
+    "등록 위임장",
+    "보험 가입 증명"
+   ],
+   "note": ""
+  }
+ ],
+ "incentive": [
+  {
+   "id": "S-26001",
+   "branch": "북부점",
+   "sc": "정다은",
+   "model": "520i",
+   "contractNo": "C26-4201",
+   "deliveredDate": "2026-12-01",
+   "discountPct": 7.0,
+   "cancelled": false,
+   "claim": 400000,
+   "note": ""
+  },
+  {
+   "id": "S-26002",
+   "branch": "남부점",
+   "sc": "오세진",
+   "model": "iX1",
+   "contractNo": "C26-4202",
+   "deliveredDate": "2026-12-06",
+   "discountPct": 4.5,
+   "cancelled": false,
+   "claim": 400000,
+   "note": ""
+  },
+  {
+   "id": "S-26003",
+   "branch": "동부점",
+   "sc": "강태오",
+   "model": "530e",
+   "contractNo": "C26-4203",
+   "deliveredDate": "2026-12-11",
+   "discountPct": 5.0,
+   "cancelled": false,
+   "claim": 500000,
+   "note": ""
+  },
+  {
+   "id": "S-26004",
+   "branch": "서부점",
+   "sc": "임도윤",
+   "model": "i4 eDrive40",
+   "contractNo": "C26-4204",
+   "deliveredDate": "2026-12-16",
+   "discountPct": 4.0,
+   "cancelled": false,
+   "claim": 500000,
+   "note": ""
+  },
+  {
+   "id": "S-26005",
+   "branch": "북부점",
+   "sc": "최민석",
+   "model": "X3 20d",
+   "contractNo": "C26-4205",
+   "deliveredDate": "2026-12-05",
+   "discountPct": 5.5,
+   "cancelled": true,
+   "claim": 400000,
+   "note": "12-14 고객 해약"
+  },
+  {
+   "id": "S-26006",
+   "branch": "남부점",
+   "sc": "윤하린",
+   "model": "520i",
+   "contractNo": "C26-4206",
+   "deliveredDate": "2026-12-10",
+   "discountPct": 6.0,
+   "cancelled": false,
+   "claim": 400000,
+   "note": ""
+  },
+  {
+   "id": "S-26007",
+   "branch": "동부점",
+   "sc": "서지민",
+   "model": "iX1",
+   "contractNo": "C26-4207",
+   "deliveredDate": "2026-12-15",
+   "discountPct": 5.0,
+   "cancelled": false,
+   "claim": 400000,
+   "note": ""
+  },
+  {
+   "id": "S-26008",
+   "branch": "서부점",
+   "sc": "한유나",
+   "model": "530e",
+   "contractNo": "C26-4208",
+   "deliveredDate": "2026-12-04",
+   "discountPct": 5.5,
+   "cancelled": false,
+   "claim": 500000,
+   "note": ""
+  },
+  {
+   "id": "S-26009",
+   "branch": "북부점",
+   "sc": "정다은",
+   "model": "i4 eDrive40",
+   "contractNo": "C26-4209",
+   "deliveredDate": "2026-12-09",
+   "discountPct": 3.0,
+   "cancelled": false,
+   "claim": 500000,
+   "note": ""
+  },
+  {
+   "id": "S-26010",
+   "branch": "남부점",
+   "sc": "오세진",
+   "model": "X3 20d",
+   "contractNo": "C26-4210",
+   "deliveredDate": "2026-12-14",
+   "discountPct": 9.0,
+   "cancelled": false,
+   "claim": 400000,
+   "note": ""
+  },
+  {
+   "id": "S-26011",
+   "branch": "동부점",
+   "sc": "강태오",
+   "model": "520i",
+   "contractNo": "C26-4211",
+   "deliveredDate": "2026-12-03",
+   "discountPct": 6.5,
+   "cancelled": false,
+   "claim": 400000,
+   "note": ""
+  },
+  {
+   "id": "S-26012",
+   "branch": "서부점",
+   "sc": "임도윤",
+   "model": "iX1",
+   "contractNo": "C26-4212",
+   "deliveredDate": "",
+   "discountPct": 4.0,
+   "cancelled": false,
+   "claim": 400000,
+   "note": "출고 대기"
+  },
+  {
+   "id": "S-26013",
+   "branch": "북부점",
+   "sc": "최민석",
+   "model": "530e",
+   "contractNo": "C26-4213",
+   "deliveredDate": "2026-12-13",
+   "discountPct": 6.0,
+   "cancelled": false,
+   "claim": 500000,
+   "note": ""
+  },
+  {
+   "id": "S-26014",
+   "branch": "남부점",
+   "sc": "윤하린",
+   "model": "i4 eDrive40",
+   "contractNo": "C26-4214",
+   "deliveredDate": "2026-12-02",
+   "discountPct": 3.5,
+   "cancelled": false,
+   "claim": 500000,
+   "note": ""
+  },
+  {
+   "id": "S-26015",
+   "branch": "동부점",
+   "sc": "서지민",
+   "model": "X3 20d",
+   "contractNo": "C26-4215",
+   "deliveredDate": "2026-12-07",
+   "discountPct": 6.5,
+   "cancelled": false,
+   "claim": 400000,
+   "note": ""
+  },
+  {
+   "id": "S-26016",
+   "branch": "서부점",
+   "sc": "한유나",
+   "model": "520i",
+   "contractNo": "C26-4216",
+   "deliveredDate": "2026-12-12",
+   "discountPct": 7.0,
+   "cancelled": false,
+   "claim": 400000,
+   "note": ""
+  },
+  {
+   "id": "S-26017",
+   "branch": "북부점",
+   "sc": "정다은",
+   "model": "iX1",
+   "contractNo": "C26-4217",
+   "deliveredDate": "2026-12-01",
+   "discountPct": 4.5,
+   "cancelled": false,
+   "claim": 400000,
+   "note": ""
+  },
+  {
+   "id": "S-26018",
+   "branch": "남부점",
+   "sc": "오세진",
+   "model": "530e",
+   "contractNo": "C26-4218",
+   "deliveredDate": "2026-12-06",
+   "discountPct": 5.0,
+   "cancelled": false,
+   "claim": 500000,
+   "note": ""
+  },
+  {
+   "id": "S-26019",
+   "branch": "동부점",
+   "sc": "강태오",
+   "model": "i4 eDrive40",
+   "contractNo": "C26-4219",
+   "deliveredDate": "2026-12-11",
+   "discountPct": 4.0,
+   "cancelled": false,
+   "claim": 500000,
+   "note": ""
+  },
+  {
+   "id": "S-26020",
+   "branch": "서부점",
+   "sc": "임도윤",
+   "model": "X3 20d",
+   "contractNo": "C26-4220",
+   "deliveredDate": "2026-12-16",
+   "discountPct": 6.0,
+   "cancelled": false,
+   "claim": 400000,
+   "note": ""
+  },
+  {
+   "id": "S-26021",
+   "branch": "북부점",
+   "sc": "최민석",
+   "model": "520i",
+   "contractNo": "C26-4221",
+   "deliveredDate": "2026-12-05",
+   "discountPct": 6.0,
+   "cancelled": false,
+   "claim": 600000,
+   "note": ""
+  },
+  {
+   "id": "S-26022",
+   "branch": "남부점",
+   "sc": "윤하린",
+   "model": "iX1",
+   "contractNo": "C26-4222",
+   "deliveredDate": "2026-12-10",
+   "discountPct": 5.0,
+   "cancelled": false,
+   "claim": 400000,
+   "note": ""
+  },
+  {
+   "id": "S-26023",
+   "branch": "동부점",
+   "sc": "서지민",
+   "model": "530e",
+   "contractNo": "C26-4223",
+   "deliveredDate": "2026-12-15",
+   "discountPct": 5.5,
+   "cancelled": false,
+   "claim": 500000,
+   "note": ""
+  },
+  {
+   "id": "S-26024",
+   "branch": "서부점",
+   "sc": "한유나",
+   "model": "i4 eDrive40",
+   "contractNo": "C26-4224",
+   "deliveredDate": "",
+   "discountPct": 3.0,
+   "cancelled": false,
+   "claim": 500000,
+   "note": "출고 대기"
+  },
+  {
+   "id": "S-26025",
+   "branch": "북부점",
+   "sc": "정다은",
+   "model": "X3 20d",
+   "contractNo": "C26-4225",
+   "deliveredDate": "2026-12-09",
+   "discountPct": 5.5,
+   "cancelled": false,
+   "claim": 400000,
+   "note": ""
+  },
+  {
+   "id": "S-26026",
+   "branch": "남부점",
+   "sc": "오세진",
+   "model": "520i",
+   "contractNo": "C26-4226",
+   "deliveredDate": "2026-12-14",
+   "discountPct": 6.5,
+   "cancelled": false,
+   "claim": 400000,
+   "note": ""
+  },
+  {
+   "id": "S-26027",
+   "branch": "동부점",
+   "sc": "강태오",
+   "model": "iX1",
+   "contractNo": "C26-4214",
+   "deliveredDate": "2026-12-03",
+   "discountPct": 4.0,
+   "cancelled": false,
+   "claim": 400000,
+   "note": ""
+  },
+  {
+   "id": "S-26028",
+   "branch": "서부점",
+   "sc": "임도윤",
+   "model": "530e",
+   "contractNo": "C26-4228",
+   "deliveredDate": "2026-12-08",
+   "discountPct": 6.0,
+   "cancelled": false,
+   "claim": 500000,
+   "note": ""
+  },
+  {
+   "id": "S-26029",
+   "branch": "북부점",
+   "sc": "최민석",
+   "model": "i4 eDrive40",
+   "contractNo": "C26-4229",
+   "deliveredDate": "2026-11-29",
+   "discountPct": 3.5,
+   "cancelled": false,
+   "claim": 500000,
+   "note": ""
+  },
+  {
+   "id": "S-26030",
+   "branch": "남부점",
+   "sc": "윤하린",
+   "model": "X3 20d",
+   "contractNo": "C26-4230",
+   "deliveredDate": "2026-12-02",
+   "discountPct": 5.0,
+   "cancelled": false,
+   "claim": 400000,
+   "note": ""
+  }
+ ]
+}
