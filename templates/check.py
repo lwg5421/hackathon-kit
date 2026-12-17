@@ -3,6 +3,8 @@
 #       python check.py --all      → 해상도 4종(1280×720, 1366×768, 1536×864, 1920×1080)
 # 결과: shots/ 에 PNG, 마지막 줄에 "문제 N개". 0개가 아니면 고친다.
 import re, sys, pathlib
+try: sys.stdout.reconfigure(encoding="utf-8")  # 한글 Windows 콘솔(cp949)에서 기호 때문에 멈추지 않게
+except Exception: pass
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -89,6 +91,28 @@ src = APP.read_text(encoding="utf-8")
 css_outside_root = re.sub(r":root\s*\{[^}]*\}", "", src)
 hexes = sorted(set(re.findall(r"[:,(\"']\s*(#[0-9A-Fa-f]{3,8})\b(?![\w-])", css_outside_root)))
 if hexes: bad("':root' 밖에 직접 적힌 색: " + ", ".join(hexes[:8]))
+
+# AI 티 검사 (지침/10_벤치마킹.md 의 금지 목록)
+css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", src, re.S | re.I)) + "\n" + "\n".join(re.findall(r'style="([^"]*)"', src))
+ai_rules = [
+    (r"(linear|radial|conic)-gradient\(", "그라데이션"),
+    (r"backdrop-filter", "유리(blur) 효과"),
+    (r"background-clip\s*:\s*text", "그라데이션 글자"),
+    (r"transition\s*:\s*all\b", "transition: all"),
+    (r":hover[^{]*\{[^}]*translateY", "마우스 올리면 떠오르기"),
+    (r"(?i)#(6366f1|4f46e5|8b5cf6|7c3aed|a855f7)\b", "보라·인디고 기본색"),
+]
+for pat, label in ai_rules:
+    if re.search(pat, css): bad(f"AI 티: {label}")
+for r in re.findall(r"(?:border-radius|--r-[\w-]+)\s*:\s*(\d+)px", css):
+    if int(r) > 12: bad(f"AI 티: 둥글기 {r}px (12px 이하로)"); break
+for blur in re.findall(r"box-shadow\s*:[^;}]*?-?\d+(?:px)?\s+-?\d+(?:px)?\s+(\d+)px", css):
+    if int(blur) >= 16: bad(f"AI 티: 뿌연 큰 그림자(번짐 {blur}px)"); break
+body_text = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", src, flags=re.S | re.I)
+emoji = re.findall(r"[\U0001F300-\U0001FAFF☀-➿⭐⬆↔-⇿]", body_text + "\n".join(re.findall(r"[\"'`]([^\"'`\n]*)[\"'`]", src)))
+if emoji: bad("AI 티: 이모지·기호 아이콘 " + " ".join(sorted(set(emoji))[:8]) + " (SVG 아이콘이나 글자로)")
+for w in ("혁신적인", "스마트한", "한눈에", "손쉽게", "새로운 가능성"):
+    if w in src: bad(f"AI 티: 빈말 문구 '{w}'")
 for u in sorted(set(re.findall(r"https?://[^\s\"')]+", src))):
     if "api.anthropic.com" not in u: bad("외부 주소: " + u)
 if re.search(r"sk-ant-[A-Za-z0-9_-]{10,}", src): bad("API 키로 보이는 문자열이 있다")
