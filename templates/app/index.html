@@ -30,10 +30,10 @@
 /* 3) 토큰: 색과 둥글기는 여기서만 정한다. 설계.md 의 디자인 방향 값으로 바꾼다 */
 :root {
   /* 기본값 = 구글 업무 화면 느낌(지침/10_벤치마킹.md). 다른 대상을 골랐으면 그 기준값으로 바꾼다 */
-  --bg: #FFFFFF; --bg-2: #F8F9FA; --surface: #FFFFFF; --text: #202124; --text-2: #5F6368; --line: #DADCE0;
-  --row-hover: #F1F3F4; --row-on: #E8F0FE;
-  --primary: #1B64DA; --primary-ink: #FFFFFF; --danger: #C8202F; --warn: #9E5200; --ok: #007A45;
-  --danger-bg: #FDECEE; --warn-bg: #FFF4E5; --ok-bg: #E8F5EE;
+  /* 색은 회색 + 채도 낮은 강조색 하나. 상태색은 글자와 점에만 쓰고 바탕을 칠하지 않는다 */
+  --bg: #FFFFFF; --bg-2: #F6F7F8; --surface: #FFFFFF; --text: #1F1F1F; --text-2: #5F6368; --line: #DADCE0;
+  --row-hover: #F1F3F4; --row-on: #EEF1F4;
+  --primary: #2F4A6D; --primary-ink: #FFFFFF; --danger: #A8322D; --warn: #8A5A00; --ok: #2E6B45;
   --r-s: 4px; --r-m: 4px; --r-l: 8px;
   --font: "Pretendard", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
 }
@@ -61,10 +61,9 @@ th, td { text-align: left; height: 44px; padding: 0 12px; font-size: 14px; borde
 tbody tr:hover { background: var(--row-hover); }
 th { position: sticky; top: 0; background: var(--bg-2); color: var(--text-2); font-weight: 600; }
 td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
-.badge { display: inline-block; font-size: 14px; font-weight: 600; padding: 2px 8px; border-radius: var(--r-s); }
-.badge.danger { color: var(--danger); background: var(--danger-bg); }
-.badge.warn { color: var(--warn); background: var(--warn-bg); }
-.badge.ok { color: var(--ok); background: var(--ok-bg); }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+.badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge.danger { color: var(--danger); } .badge.warn { color: var(--warn); } .badge.ok { color: var(--ok); }
 #toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--surface);
   padding: 10px 18px; border-radius: var(--r-m); font-weight: 600; display: none; z-index: 1000; }
 #reset { position: fixed; right: 12px; bottom: 12px; font-size: 14px; padding: 6px 10px; color: var(--text-2); }

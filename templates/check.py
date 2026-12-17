@@ -101,6 +101,7 @@ ai_rules = [
     (r"transition\s*:\s*all\b", "transition: all"),
     (r":hover[^{]*\{[^}]*translateY", "마우스 올리면 떠오르기"),
     (r"(?i)#(6366f1|4f46e5|8b5cf6|7c3aed|a855f7)\b", "보라·인디고 기본색"),
+    (r"(?i)#(3b82f6|2563eb|1a73e8|1b64da|10b981|22c55e|f59e0b|ef4444)\b", "AI 기본 팔레트 색(쨍한 파랑·초록·노랑·빨강)"),
 ]
 for pat, label in ai_rules:
     if re.search(pat, css): bad(f"AI 티: {label}")
