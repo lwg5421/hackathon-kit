@@ -114,6 +114,19 @@ emoji = re.findall(r"[\U0001F300-\U0001FAFF☀-➿⭐⬆↔-⇿]", body_text + "
 if emoji: bad("AI 티: 이모지·기호 아이콘 " + " ".join(sorted(set(emoji))[:8]) + " (SVG 아이콘이나 글자로)")
 for w in ("혁신적인", "스마트한", "한눈에", "손쉽게", "새로운 가능성"):
     if w in src: bad(f"AI 티: 빈말 문구 '{w}'")
+
+# impeccable 검사기(디자이너가 만든 AI 티 규칙 62개). 없으면 건너뛴다.
+import json, os, subprocess
+IMP = pathlib.Path(r"C:\dev\deck-tools\node_modules\.bin\impeccable.cmd")
+if IMP.exists():
+    r = subprocess.run([str(IMP), "detect", "--json", str(APP)], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", env={**os.environ, "DO_NOT_TRACK": "1"}, timeout=180)
+    try: found = json.loads(r.stdout or "[]")
+    except ValueError: found = None; print("  impeccable 결과를 읽지 못했다:", (r.stdout + r.stderr)[:200])
+    for f in found or []:
+        bad(f"impeccable [{f.get('antipattern')}] {f.get('line', '')}줄 {f.get('snippet', '')[:80]} → {f.get('name')}")
+else:
+    print("  (impeccable 검사기가 없어 건너뜀: cd C:\\dev\\deck-tools; npm install impeccable)")
 for u in sorted(set(re.findall(r"https?://[^\s\"')]+", src))):
     if "api.anthropic.com" not in u: bad("외부 주소: " + u)
 if re.search(r"sk-ant-[A-Za-z0-9_-]{10,}", src): bad("API 키로 보이는 문자열이 있다")

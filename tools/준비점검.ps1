@@ -17,6 +17,7 @@ Test-Item2 "ffmpeg (imageio-ffmpeg 내장)" { $p = python -c "import imageio_ffm
 Test-Item2 "Node" { (node -v) -match "^v" } "Node 설치 필요"
 Test-Item2 "덱 도구 pptxgenjs (C:\dev\deck-tools)" { Test-Path "C:\dev\deck-tools\node_modules\pptxgenjs" } "cd C:\dev\deck-tools; npm install pptxgenjs dom-to-pptx"
 Test-Item2 "덱 도구 dom-to-pptx" { Test-Path "C:\dev\deck-tools\node_modules\dom-to-pptx" } "같은 폴더에서 npm install dom-to-pptx"
+Test-Item2 "AI 티 검사기 impeccable" { Test-Path "C:\dev\deck-tools\node_modules\.bin\impeccable.cmd" } "cd C:\dev\deck-tools; npm install impeccable; npx impeccable telemetry off"
 Test-Item2 "PNG 내보내기 스크립트" { Test-Path "C:\dev\deck-tools\export_png.ps1" } "키트 tools\export_png.ps1 을 C:\dev\deck-tools 로 복사"
 Test-Item2 "PowerPoint (COM)" { $a = New-Object -ComObject PowerPoint.Application; [Runtime.InteropServices.Marshal]::ReleaseComObject($a) | Out-Null; $true } "PowerPoint 설치 필요"
 Test-Item2 "Edge" { Test-Path "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" } "Edge 경로 확인"

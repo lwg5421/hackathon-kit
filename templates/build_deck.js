@@ -6,7 +6,7 @@ const path = require("path");
 const pptxgen = require("pptxgenjs");
 
 // ── 색과 글꼴 (설계.md 의 디자인 방향 값으로 바꾼다. # 없이 6자리) ──
-const C = { text: "1F1F1F", text2: "5F6368", line: "DADCE0", gray: "B4B9BF", primary: "2F4A6D", danger: "A8322D", dark: "1F1F1F", white: "FFFFFF" };  // 회색 + 채도 낮은 강조색 하나
+const C = { text: "1E2228", text2: "5F6368", line: "DADCE0", gray: "B4B9BF", primary: "2F4A6D", danger: "A8322D", dark: "1E2228", white: "FFFFFF" };  // 회색 + 채도 낮은 강조색 하나
 const F = "Pretendard";
 const OUT = path.join(__dirname, "..", "최종제출", "기획서.pptx");
 
