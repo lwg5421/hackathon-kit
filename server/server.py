@@ -89,8 +89,16 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8")
     except Exception:
         pass
-    srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    url = f"http://127.0.0.1:{PORT}/"
+    port = int(sys.argv[sys.argv.index("--port") + 1]) if "--port" in sys.argv else PORT
+    url = f"http://127.0.0.1:{port}/"
+    try:
+        srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    except OSError:
+        # 이미 켜져 있으면(시작.bat를 두 번 누른 경우 등) 새로 켜지 않고 그 화면을 연다
+        print(f"서버가 이미 켜져 있어요: {url} 를 열어요.")
+        if "--no-browser" not in sys.argv:
+            webbrowser.open(url)
+        return
     print(f"지원금 검토비서 서버가 켜졌어요: {url}")
     print("이 창을 닫으면 서버가 꺼져요.")
     if "--no-browser" not in sys.argv:
