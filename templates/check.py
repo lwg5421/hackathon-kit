@@ -140,6 +140,8 @@ for deck in sorted((ROOT / "최종제출").glob("*.pptx")) if (ROOT / "최종제
             xml = z.read(n).decode("utf-8", "ignore")
             for word in ("(채울 곳)", "TODO", "undefined", "NaN", "lorem"):
                 if word in xml: bad(f"{deck.name} {n.split('/')[-1]}: '{word}' 남음")
+            for word in ("시너지", "인사이트", "패러다임", "게임 체인저", "한 단계 도약", "시사하는 바", "주목할 만", "압도적", "획기적", "혁신적", "완벽한", "극대화", "새로운 가능성", "핵심 동력"):
+                if word in xml: bad(f"{deck.name} {n.split('/')[-1]}: AI 티 문구 '{word}'")
 
 print(f"\n문제 {len(problems)}개")
 sys.exit(1 if problems else 0)
