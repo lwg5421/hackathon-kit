@@ -12,5 +12,5 @@
   { "id": "CHECK", "기준": "python check.py 문제 0개", "status": "통과", "evidence": "17:50 '문제 0개'" },
   { "id": "DECK", "기준": "기획서.pptx가 열리고 장별 PNG에서 넘침·겹침이 없다", "status": "통과", "evidence": "최종제출/기획서.pptx·pdf 13장, shots/deck/slide-01~13.png, shots/deck_sheet.png 육안 확인(18:00): 넘침·겹침 없음. 3장 막대 끝 숫자 겹침은 축 최대값으로 해결" },
   { "id": "SCRIPT", "기준": "대본 5분·2분·30초 버전과 예상 질문이 있다", "status": "통과", "evidence": "발표/대본.md: 5분 표(시간·화면·말), 2분, 30초, 예상 질문 8개(필수 5 포함), 근거 표, 데모 실패 대비. 버튼 이름·24건·23장·025 정상을 앱과 대조" },
-  { "id": "BACKUP", "기준": "작업 폴더를 OneDrive나 USB에 복사했다", "status": "미통과", "evidence": "" }
+  { "id": "BACKUP", "기준": "작업 폴더를 OneDrive나 USB에 복사했다", "status": "통과", "evidence": "1회차 17:57 → C:\\Users\\user\\OneDrive - 내쇼날모터스 (1)\\해커톤_백업\\ax-salesops_20261217_1757 (파일 92개 = 원본 92개, .git 포함)" }
 ]
