@@ -414,6 +414,7 @@ function renderList() {
 function docImage(app, v) {
   const type = CONFIG.docTypeOf[app.channel], did = docOf(app, type);
   if (!did) return `<div class="docnone">${CONFIG.docShort[type]}이 첨부되지 않았어요</div>`;
+  if (app.uploadImg) return `<div class="docbox"><img src="${app.uploadImg}" alt="올린 서류 이미지"></div>`; // 올린 이미지는 칸 위치를 모르므로 상자 없이
   const meta = DEMO_DATA.docs[did] || (app.liveDoc && app.liveDoc.id === did ? app.liveDoc : null);
   if (!meta) return "";
   const boxes = [];
@@ -487,10 +488,10 @@ function renderRules() {
     return;
   }
   box.innerHTML = `<h2>AI 규칙 변경안 <span class="muted" style="font-weight:400;font-size:14px">${esc(p.src)}</span></h2>
-    <table class="prop"><thead><tr><th>바꿀 것</th><th>공문 근거 문장</th></tr></thead><tbody>${p.valid.map(c => `<tr><td class="q">${esc(c.summary)}</td><td class="cite">"${esc(c.quote)}"</td></tr>`).join("")}</tbody></table>
+    ${p.valid.length ? `<table class="prop"><thead><tr><th>바꿀 것</th><th>공문 근거 문장</th></tr></thead><tbody>${p.valid.map(c => `<tr><td class="q">${esc(c.summary)}</td><td class="cite">"${esc(c.quote)}"</td></tr>`).join("")}</tbody></table>` : `<p>이 공문에는 규칙을 바꿀 내용이 없어요. 지금 규칙을 그대로 써요.</p>`}
     ${p.invalid.length ? `<p class="notes">규칙표로 옮길 수 없어 뺀 변경안 ${p.invalid.length}개</p>` : ""}
     ${(p.notes || []).length ? `<div><p class="muted" style="font-size:14px">담당자가 판단할 것</p><ul class="notes">${p.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>` : ""}
-    <div class="row"><div class="grow"></div><button class="btn" id="btnDiscard">버리기</button><button class="btn primary" id="btnApply" ${p.valid.length ? "" : "disabled"}>변경안 적용</button></div>`;
+    <div class="row"><div class="grow"></div>${p.valid.length ? `<button class="btn" id="btnDiscard">버리기</button><button class="btn primary" id="btnApply">변경안 적용</button>` : `<button class="btn" id="btnDiscard">닫기</button>`}</div>`;
 }
 
 function renderResult() {
@@ -512,7 +513,7 @@ function renderResult() {
   Object.values(state.decisions).forEach(d => f[d.result === "정상" ? "정상" : "보완 요청"]++);
   const diff = state.log.filter(l => (l.ai === "정상") !== (l.final === "정상"));
   $("#weekly").innerHTML = `<h2>이번 주 처리 현황 <span class="muted" style="font-weight:400">(데모 데이터)</span></h2>
-    <table class="rtab"><thead><tr><th></th><th class="r">건수</th></tr></thead><tbody>
+    <table class="rtab"><tbody>
       <tr><td>AI 제안: 정상 · 확인 필요 · 보류</td><td class="r">${state.reviewed ? `${c["정상"]} · ${c["확인 필요"]} · ${c["보류"]}` : "검토 전"}</td></tr>
       <tr><td>담당자 확정: 정상 · 보완 요청</td><td class="r">${f["정상"]} · ${f["보완 요청"]}</td></tr>
       <tr><td>AI 제안과 다르게 확정한 건</td><td class="r">${diff.length}</td></tr></tbody></table>
@@ -551,10 +552,13 @@ function fallbackDraft(app, v) {
 async function redraft() {
   const app = allApps().find(a => a.id === state.selected), v = evaluate(app);
   const btn = $("#btnRedraft"); btn.disabled = true; btn.textContent = "쓰는 중…";
+  const s0 = state;
   try {
     const j = await api("draft", { id: app.id, customer: app.customer, channel: app.channel, sc: app.sc, manager: CONFIG.manager, status: v.status, reasons: v.hits.map(h => h.rule.id + " " + h.text) });
+    if (state !== s0) return;
     state.drafts[app.id] = { text: j.text, src: `AI 초안 · 방금 씀 · ${j.seconds}초` };
   } catch (e) {
+    if (state !== s0) return;
     if (!state.drafts[app.id]) state.drafts[app.id] = { text: fallbackDraft(app, v), src: "AI 연결이 없어 자동 문구" };
     toast("AI 연결이 안 돼서 미리 쓴 문구로 보여 드려요");
   }
@@ -578,27 +582,31 @@ function undo() {
 
 /* 새 서류(장면 4) */
 function openNew() { if (!state.reviewed) runReview(true); state.newOpen = true; state.tab = "list"; render(); }
-function addNewApp(read, via) {
+function addNewApp(read, via, img) {
   const base = DEMO_DATA.apps.find(a => a.id === NEW_ID);
   let app = allApps().find(a => a.id === NEW_ID);
   if (!app) { app = structuredClone(base); app.isNew = true; state.apps.push(app); }
+  if (img) app.uploadImg = img; else delete app.uploadImg;
   const did = app.docs[0];
   state.reads[did] = Object.assign({ via }, read);
   state.newOpen = false; state.selected = NEW_ID; render();
 }
 async function readNew(payload) {
   if (state.newBusy) return;
+  const s0 = state; // 기다리는 동안 장면을 바꾸면(초기화 등) 늦게 온 답은 버린다
   state.newBusy = true; state.newSec = 0; renderList();
-  const tick = setInterval(() => { state.newSec++; const t = $("#timer"); if (t) t.textContent = `Claude가 서류를 읽고 있어요… ${state.newSec}초`; }, 1000);
+  const tick = setInterval(() => { s0.newSec++; const t = $("#timer"); if (t && state === s0) t.textContent = `Claude가 서류를 읽고 있어요… ${s0.newSec}초`; }, 1000);
   try {
     const j = await api("read", payload);
-    addNewApp(j, "live");
+    if (state !== s0) return;
+    addNewApp(j, "live", payload.image);
     toast(`Claude가 ${j.seconds}초 만에 읽었어요`);
   } catch (e) {
+    if (state !== s0) return;
     const cached = DEMO_DATA.cache.reads[NEW_ID + "_등록증"];
     if (payload.sample && cached) { addNewApp(cached, "cache"); toast("AI 연결이 안 돼서 미리 읽은 결과로 보여 드려요"); }
     else toast("서류를 읽지 못했어요. 샘플 서류로 다시 해 주세요");
-  } finally { clearInterval(tick); state.newBusy = false; renderList(); }
+  } finally { clearInterval(tick); s0.newBusy = false; if (state === s0) renderList(); }
 }
 function bindDrop() {
   const d = $("#drop"); if (!d) return;
@@ -631,15 +639,17 @@ function validateChanges(changes) {
 async function propose() {
   state.notice = $("#notice").value.trim();
   if (!state.notice) { toast("공문 내용을 붙여 넣어 주세요"); return; }
+  const s0 = state;
   state.busy = "rules"; state.newSec = 0; state.proposal = null; renderRules();
-  const tick = setInterval(() => { state.newSec++; const t = $("#timer"); if (t) t.textContent = `Claude가 공문을 읽고 있어요… ${state.newSec}초`; }, 1000);
+  const tick = setInterval(() => { s0.newSec++; const t = $("#timer"); if (t && state === s0) t.textContent = `Claude가 공문을 읽고 있어요… ${s0.newSec}초`; }, 1000);
   let res, src;
-  try { res = await api("rules", { notice: state.notice, rules: state.rules.map(stripMeta) }); src = `방금 만듦 · ${res.seconds}초`; }
+  try { res = await api("rules", { notice: s0.notice, rules: s0.rules.map(stripMeta) }); src = `방금 만듦 · ${res.seconds}초`; }
   catch (e) {
-    if (state.notice === (window.SAMPLE_NOTICE || "").trim() && DEMO_DATA.cache.rules && DEMO_DATA.cache.rules.changes) { res = DEMO_DATA.cache.rules; src = "미리 만든 변경안"; toast("AI 연결이 안 돼서 미리 만든 변경안으로 보여 드려요"); }
-    else { toast("AI 연결이 안 돼서 변경안을 만들지 못했어요. 샘플 공문으로 해 주세요"); }
+    if (state === s0 && state.notice === (window.SAMPLE_NOTICE || "").trim() && DEMO_DATA.cache.rules && DEMO_DATA.cache.rules.changes) { res = DEMO_DATA.cache.rules; src = "미리 만든 변경안"; toast("AI 연결이 안 돼서 미리 만든 변경안으로 보여 드려요"); }
+    else if (state === s0) { toast("AI 연결이 안 돼서 변경안을 만들지 못했어요. 샘플 공문으로 해 주세요"); }
   }
-  clearInterval(tick); state.busy = false;
+  clearInterval(tick); s0.busy = false;
+  if (state !== s0) return;
   if (res) { const { valid, invalid } = validateChanges(res.changes); state.proposal = { valid, invalid, notes: res.notes || [], src }; }
   render();
 }
