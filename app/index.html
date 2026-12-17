@@ -134,11 +134,14 @@ textarea:focus-visible, input:focus-visible { outline: 3px solid var(--primary);
 .rules-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 16px 24px; }
 .box { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
 .rtab td { white-space: normal; height: auto; padding: 10px 12px; }
+.rtab td.nw { white-space: nowrap; }
 .rtab tbody tr { cursor: default; } .rtab tbody tr:hover { background: none; }
 .rtab tr.new { background: var(--row-on); }
 .prop td { white-space: normal; height: auto; padding: 10px 12px; vertical-align: top; }
 .prop tbody tr { cursor: default; } .prop tbody tr:hover { background: none; }
 .cite { font-size: 14px; color: var(--text-2); }
+.sub { display: block; font-size: 13px; color: var(--text-2); margin-top: 2px; }
+.eff { font-size: 14px; margin: 8px 0 4px; line-height: 1.6; }
 .notes { font-size: 14px; color: var(--warn); margin: 0; padding-left: 18px; }
 .hist { font-size: 14px; color: var(--text-2); margin: 0; padding-left: 18px; }
 .changes-list { font-size: 14px; margin: 0; padding-left: 18px; }
@@ -181,7 +184,7 @@ textarea:focus-visible, input:focus-visible { outline: 3px solid var(--primary);
     <div class="brand"><h1 id="appName"></h1><p id="appDesc"></p></div>
     <div class="grow"></div>
     <span class="conn" id="conn">미리 읽은 결과</span>
-    <button class="btn primary big" id="btnReview">AI로 먼저 검토</button>
+    <button class="btn primary big" id="btnReview">AI가 읽은 값으로 대조</button>
   </div>
 </header>
 <nav class="tabs" aria-label="화면">
@@ -313,11 +316,14 @@ function ref(app, r) {
 }
 const norm = s => String(s || "").replace(/\s+/g, "").replace(/\(주\)|㈜|주식회사/g, "").toUpperCase();
 function ruleLabel(r) { return r.label.replace("{days}", r.days); }
+function ruleFrom(r) { return r.from ? `<span class="sub">${r.from} 신청분부터${r.prevDays != null ? ` · 그 전 신청은 ${r.prevDays}일` : ""}</span>` : ""; }
 
 function evaluate(app) {
   const hits = [], checks = [];
   for (const r of state.rules) {
     if (!r.channels.includes(app.channel)) continue;
+    let rd = r.days, before = false; // 공문 시행일 전 신청은 기존 기준(새 규칙은 건너뜀)
+    if (r.from && app.date < r.from) { if (r.prevDays == null) continue; rd = r.prevDays; before = true; }
     const add = (ok, text, refs, sev) => { checks.push({ rule: r, ok, text }); if (!ok) hits.push({ rule: r, sev: sev || r.onFail, text, refs: refs || [] }); };
     if (r.kind === "doc") {
       const type = CONFIG.docTypeOf[app.channel], has = !!docOf(app, type);
@@ -337,8 +343,8 @@ function evaluate(app) {
       const [x, y] = refsNeeded, same = norm(x.value) === norm(y.value);
       add(same, same ? `${x.label} '${x.value}', ${y.label} '${y.value}' — 같아요` : `${x.label} '${x.value}', ${y.label} '${y.value}' — 서로 달라요`, [x]);
     } else if (r.kind === "minDays" || r.kind === "maxDays") {
-      const x = refsNeeded[0], n = days(x.value, app.date), ok = r.kind === "minDays" ? n >= r.days : n <= r.days;
-      add(ok, `${x.label} '${x.value}' → 신청일 '${app.date}': ${n}일 (기준 ${r.days}일 ${r.kind === "minDays" ? "이상" : "이내"})`, [x]);
+      const x = refsNeeded[0], n = days(x.value, app.date), ok = r.kind === "minDays" ? n >= rd : n <= rd;
+      add(ok, `${x.label} '${x.value}' → 신청일 '${app.date}': ${n}일 (기준 ${rd}일 ${r.kind === "minDays" ? "이상" : "이내"}${before ? ", 시행일 전 신청이라 기존 기준" : ""})`, [x]);
     } else if (r.kind === "noWord") {
       let found = null;
       for (const x of refsNeeded) for (const w of r.words) if (String(x.value).includes(w)) found = found || { x, w };
@@ -352,21 +358,31 @@ const CLS = { "정상": "ok", "확인 필요": "danger", "보류": "warn" };
 const ORDER = { "확인 필요": 0, "보류": 1, "정상": 2 };
 
 /* ---------- AI 호출(로컬 서버 → Claude). 안 되면 미리 읽은 결과 ---------- */
-async function api(path, body) {
+const AI_TIMEOUT = 30000; // 30초 안에 답이 없으면 미리 읽은 결과로 넘어간다
+async function api(path, body, ms) {
   if (!state.live) throw new Error("오프라인");
-  const r = await fetch("api/" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok || j.error) throw new Error(j.error || ("서버 응답 " + r.status));
-  return j;
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || AI_TIMEOUT);
+  try {
+    const r = await fetch("api/" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body || {}), signal: ctl.signal });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) throw new Error(j.error || ("서버 응답 " + r.status));
+    return j;
+  } finally { clearTimeout(t); }
 }
+let checking = false;
 async function checkLive() {
   if (!LIVE_OK) return;
-  try { const r = await fetch("api/health"); const j = await r.json(); state.live = !!j.ok; } catch (e) { state.live = false; }
-  renderConn();
+  checking = true; renderConn();
+  let ok = false;
+  try {
+    const h = await (await fetch("api/health")).json();
+    if (h.ok) { state.live = true; const j = await api("ping", {}, 30000); ok = !!j.ok; }
+  } catch (e) { ok = false; }
+  state.live = ok; checking = false; renderConn();
 }
 function renderConn() {
   const c = $("#conn");
-  c.textContent = state.live ? "AI 실시간 연결" : "미리 읽은 결과";
+  c.textContent = checking ? "AI 연결 확인 중…" : state.live ? "AI 실시간 연결" : "미리 읽은 결과";
   c.classList.toggle("live", state.live);
 }
 
@@ -383,7 +399,7 @@ function render() {
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === state.tab));
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + state.tab));
   $("#btnReview").disabled = state.busy || state.reviewed;
-  $("#btnReview").textContent = state.reviewed ? "AI 검토 완료" : "AI로 먼저 검토";
+  $("#btnReview").textContent = state.reviewed ? "대조 완료" : "AI가 읽은 값으로 대조";
   renderConn();
   if (state.tab === "list") renderList();
   if (state.tab === "rules") renderRules();
@@ -393,7 +409,7 @@ function render() {
 function renderList() {
   const V = verdicts(), apps = allApps();
   const mins = apps.length * CONFIG.minutesBefore;
-  $("#sumLine").innerHTML = `검토할 신청 <b>${apps.length}건</b> · 서류 ${docCount()}장${apps.length - apps.filter(a => (a.docs || []).length).length ? ` (미첨부 ${apps.length - apps.filter(a => (a.docs || []).length).length}건)` : ""} · 눈으로 대조하면 약 ${Math.floor(mins / 60)}시간 ${mins % 60}분 <span class="muted">(건당 ${CONFIG.minutesBefore}분, 가정)</span>`;
+  $("#sumLine").innerHTML = `검토할 신청 <b>${apps.length}건</b> · AI가 도착 때 읽어 둔 서류 ${docCount()}장${apps.length - apps.filter(a => (a.docs || []).length).length ? ` (미첨부 ${apps.length - apps.filter(a => (a.docs || []).length).length}건)` : ""} · 눈으로 대조하면 약 ${Math.floor(mins / 60)}시간 ${mins % 60}분 <span class="muted">(건당 ${CONFIG.minutesBefore}분, 가정)</span>`;
   const c = { "정상": 0, "확인 필요": 0, "보류": 0 };
   Object.values(V).forEach(v => v && c[v.status]++);
   $("#counts").innerHTML = state.reviewed
@@ -403,7 +419,7 @@ function renderList() {
   const sorted = state.reviewed ? [...apps].sort((a, b) => (ORDER[V[a.id].status] - ORDER[V[b.id].status]) || (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || a.id.localeCompare(b.id)) : apps;
   $("#rows").innerHTML = sorted.map(a => {
     const v = V[a.id], d = state.decisions[a.id];
-    const ai = a.reading ? `<span class="badge none">읽는 중</span>` : v ? `<span class="badge ${CLS[v.status]}">${v.status}</span>${state.changed[a.id] ? '<span class="changed">바뀜</span>' : ""}` : `<span class="badge none">검토 전</span>`;
+    const ai = a.reading ? `<span class="badge none">대조 중</span>` : v ? `<span class="badge ${CLS[v.status]}">${v.status}</span>${state.changed[a.id] ? '<span class="changed">바뀜</span>' : ""}` : `<span class="badge none">검토 전</span>`;
     const fin = d ? `<span class="badge ${d.result === "정상" ? "ok" : "danger"}">${d.result === "정상" ? "정상" : "보완 요청"}</span>` : `<span class="muted">—</span>`;
     const cls = [v && v.status !== "정상" ? "flag" : "", state.selected === a.id ? "sel" : ""].join(" ");
     return `<tr class="${cls}" data-id="${a.id}" tabindex="0"><td class="num">${a.id}${a.isNew ? ' <span class="changed">새 건</span>' : ""}</td><td class="cust">${esc(a.customer)}</td><td>${a.channel}</td><td class="r">${won(a.amount)}</td><td>${ai}</td><td>${fin}</td></tr>`;
@@ -420,12 +436,14 @@ function docImage(app, v) {
   const boxes = [];
   if (v && meta.boxes) for (const h of v.hits) for (const r of h.refs) {
     const b = r.field && meta.boxes[r.field];
-    if (b && r.doc === did) boxes.push({ b, warn: h.sev === "보류", tag: h.rule.id + " " + (h.sev === "보류" ? "확인 못 함" : "불일치") });
+    if (b && r.doc === did) boxes.push({ b, warn: h.sev === "보류", tag: h.rule.id + " " + (h.rule.kind === "noWord" ? "제외 업종" : h.sev === "보류" ? "확인 못 함" : "불일치") });
   }
   return `<div class="docbox"><img src="${meta.img}" alt="${type} 이미지 (시연용 가짜 서류)">` +
     boxes.map(({ b, warn, tag }, i) => {
       const st = `left:${b[0] * 100}%;top:${b[1] * 100}%;width:${b[2] * 100}%;height:${b[3] * 100}%`;
-      return `<div class="hl ${warn ? "warn" : ""}" style="${st}"></div>` + (i === 0 ? `<div class="hl-tag ${warn ? "warn" : ""}" style="left:calc(${(b[0] + b[2]) * 100}% - 6px);top:${(b[1] + b[3] / 2) * 100}%">${esc(tag)}</div>` : "");
+      // 칸이 좁으면(첫 줄 제외) 표시를 칸 위에 붙여 값을 가리지 않는다
+      const above = b[2] < 0.28 && b[1] > 0.35, tagPos = above ? `left:${(b[0] + b[2]) * 100}%;top:${b[1] * 100}%;transform:translate(-100%,-100%)` : `left:calc(${(b[0] + b[2]) * 100}% - 6px);top:${(b[1] + b[3] / 2) * 100}%`;
+      return `<div class="hl ${warn ? "warn" : ""}" style="${st}"></div>` + (i === 0 ? `<div class="hl-tag ${warn ? "warn" : ""}" style="${tagPos}">${esc(tag)}</div>` : "");
     }).join("") + `</div>`;
 }
 
@@ -433,14 +451,15 @@ function readSource(app) {
   const type = CONFIG.docTypeOf[app.channel], did = docOf(app, type), rd = did && state.reads[did];
   if (!rd) return "";
   const how = rd.via === "live" ? "방금 실시간으로 읽음" : "서류 도착 때 미리 읽어 둔 결과";
-  return `<p class="src">AI 읽기: ${how} · ${rd.seconds}초 · Claude ${esc(rd.model || "")}</p>`;
+  const where = app.uploadImg ? "" : ' · <span title="칸 위치는 양식마다 한 번 등록한 좌표로 표시해요">칸 위치는 양식 좌표</span>';
+  return `<p class="src">AI 읽기: ${how} · ${rd.seconds}초 · Claude ${esc(rd.model || "")}${where}</p>`;
 }
 
 function renderDetail(V) {
   const el = $("#detail");
   if (state.newOpen) { el.innerHTML = newDocPanel(); bindDrop(); return; }
   const app = allApps().find(a => a.id === state.selected);
-  if (!app) { el.innerHTML = `<div class="empty">${state.reviewed ? "왼쪽에서 신청 건을 고르면 서류와 근거가 보여요" : "[AI로 먼저 검토]를 누르면 AI가 읽어 둔 서류를 규칙과 대조해요"}</div>`; return; }
+  if (!app) { el.innerHTML = `<div class="empty">${state.reviewed ? "왼쪽에서 신청 건을 고르면 서류와 근거가 보여요" : "[AI가 읽은 값으로 대조]를 누르면 도착 때 AI가 읽어 둔 서류를 규칙과 대조해요"}</div>`; return; }
   const v = V[app.id], d = state.decisions[app.id];
   const acts = !v ? "" : d ? `<button class="btn" id="btnUndo">되돌리기</button>` :
     (v.status !== "정상" ? `<button class="btn" id="btnOkay">정상으로 확정</button><button class="btn primary" id="btnFix">보완 요청으로 확정</button>` : `<button class="btn primary" id="btnOkay">정상으로 확정</button>`);
@@ -458,7 +477,7 @@ function renderDetail(V) {
   }
   if (v.status !== "정상") html += `<div class="row"><button class="btn" id="btnRedraft">${state.drafts[app.id] ? "AI로 다시 쓰기" : "AI로 문구 쓰기"}</button><button class="btn" id="btnCopy">문구 복사</button></div>`;
   html += `<table class="chk"><thead><tr><th>규칙</th><th>대조 결과</th></tr></thead><tbody>` +
-    v.checks.map(c => `<tr><td>${c.rule.id} ${esc(ruleLabel(c.rule))}</td><td><span class="badge ${c.ok ? "ok" : CLS[c.rule.onFail === "보류" || /읽지 못함/.test(c.text) ? "보류" : "확인 필요"]}">${c.ok ? "맞음" : "걸림"}</span> ${esc(c.text)}</td></tr>`).join("") + `</tbody></table></div>`;
+    v.checks.map(c => `<tr><td>${c.rule.id} ${esc(ruleLabel(c.rule))}${ruleFrom(c.rule)}</td><td><span class="badge ${c.ok ? "ok" : CLS[c.rule.onFail === "보류" || /읽지 못함/.test(c.text) ? "보류" : "확인 필요"]}">${c.ok ? "맞음" : "걸림"}</span> ${esc(c.text)}</td></tr>`).join("") + `</tbody></table></div>`;
   el.innerHTML = html;
 }
 
@@ -475,7 +494,7 @@ function newDocPanel() {
 
 function renderRules() {
   $("#ruleCount").textContent = state.rules.length + "개";
-  $("#ruleRows").innerHTML = state.rules.map(r => `<tr class="${r._new || r._changed ? "new" : ""}"><td class="num">${r.id}</td><td>${esc(ruleLabel(r))}${r._new ? ' <span class="changed">신설</span>' : r._changed ? ' <span class="changed">바뀜</span>' : ""}</td><td>${r.channels.length === 3 ? "전체" : r.channels.join(", ")}</td><td><span class="badge ${CLS[r.onFail]}">${r.onFail}</span></td></tr>`).join("");
+  $("#ruleRows").innerHTML = state.rules.map(r => `<tr class="${r._new || r._changed ? "new" : ""}"><td class="num">${r.id}</td><td>${esc(ruleLabel(r))}${r._new ? ' <span class="changed">신설</span>' : r._changed ? ' <span class="changed">바뀜</span>' : ""}${ruleFrom(r)}</td><td class="nw">${r.channels.length === 3 ? "전체" : r.channels.join(", ")}</td><td><span class="badge ${CLS[r.onFail]}">${r.onFail}</span></td></tr>`).join("");
   $("#hist").innerHTML = state.history.map(h => `<li>${esc(h)}</li>`).join("");
   if ($("#notice").value !== state.notice) $("#notice").value = state.notice;
   $("#btnPropose").disabled = state.busy;
@@ -483,13 +502,14 @@ function renderRules() {
   if (state.busy === "rules") { box.innerHTML = `<p class="timer" id="timer">Claude가 공문을 읽고 있어요… ${state.newSec}초</p>`; return; }
   if (!p) { box.innerHTML = ""; return; }
   if (p.applied) {
-    box.innerHTML = `<h2>적용했어요</h2><p>규칙을 바꾸고 ${allApps().length}건을 다시 판정했어요. 판정이 바뀐 건 ${p.changedList.length}건이에요.</p>
+    box.innerHTML = `<h2>적용했어요</h2><p>규칙을 바꾸고 ${allApps().length}건을 다시 판정했어요. 판정이 바뀐 건 ${p.changedList.length}건이에요.${p.beforeN ? ` 시행일 전 신청 ${p.beforeN}건은 기존 기준 그대로예요.` : ""}</p>
       <ul class="changes-list">${p.changedList.map(c => `<li><button data-open="${c.id}">${c.id}</button> ${esc(c.customer)}: ${c.from} → ${c.to}</li>`).join("")}</ul>`;
     return;
   }
   box.innerHTML = `<h2>AI 규칙 변경안 <span class="muted" style="font-weight:400;font-size:14px">${esc(p.src)}</span></h2>
     ${p.valid.length ? `<table class="prop"><thead><tr><th>바꿀 것</th><th>공문 근거 문장</th></tr></thead><tbody>${p.valid.map(c => `<tr><td class="q">${esc(c.summary)}</td><td class="cite">"${esc(c.quote)}"</td></tr>`).join("")}</tbody></table>` : `<p>이 공문에는 규칙을 바꿀 내용이 없어요. 지금 규칙을 그대로 써요.</p>`}
-    ${p.invalid.length ? `<p class="notes">규칙표로 옮길 수 없어 뺀 변경안 ${p.invalid.length}개</p>` : ""}
+    ${p.valid.length ? (p.eff ? `<p class="eff"><b>적용 시작: ${p.eff.date} 신청분부터</b> <span class="cite">"${esc(p.eff.quote)}"</span><br><span class="muted">그 전 신청은 기존 기준으로 판정해요</span></p>` : `<p class="eff muted">${p.effRaw ? `AI가 말한 시행일 ${esc(p.effRaw)}의 근거 문장을 공문에서 찾지 못해 쓰지 않았어요. ` : "공문에 시행일이 없어 "}지금 목록 전체에 적용해요</p>`) : ""}
+    ${p.invalid.length ? `<p class="notes">규칙표로 옮길 수 없거나 공문에서 근거 문장을 찾지 못해 뺀 변경안 ${p.invalid.length}개</p>` : ""}
     ${(p.notes || []).length ? `<div><p class="muted" style="font-size:14px">담당자가 판단할 것</p><ul class="notes">${p.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>` : ""}
     <div class="row"><div class="grow"></div>${p.valid.length ? `<button class="btn" id="btnDiscard">버리기</button><button class="btn primary" id="btnApply">변경안 적용</button>` : `<button class="btn" id="btnDiscard">닫기</button>`}</div>`;
 }
@@ -539,7 +559,7 @@ async function runReview(instant) {
   for (const id of order) { const a = allApps().find(x => x.id === id); a.reading = true; renderList(); await sleep(70); a.reading = false; }
   state.reviewed = true; state.busy = false; seedDrafts(); render();
   const V = verdicts(), n = Object.values(V).filter(v => v && v.status !== "정상").length;
-  toast(`AI 검토를 마쳤어요. 담당자가 볼 건 ${n}건이에요.`);
+  toast(`규칙 대조를 마쳤어요. 담당자가 볼 건 ${n}건이에요.`);
 }
 const sleep = ms => new Promise(r => setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms));
 
@@ -622,16 +642,19 @@ function sendFile(f) {
 }
 
 /* 규칙(장면 5) */
+const squash = t => String(t || "").replace(/^\s*["'“‘]|["'”’]\s*$/g, "").replace(/^\s*\d+\.\s*/, "").replace(/\s+/g, "");
+function inNotice(q) { const n = squash(state.notice), x = squash(q); return x.length >= 6 && n.includes(x); }
+function validEffective(res) { return res && /^\d{4}-\d{2}-\d{2}$/.test(res.effective || "") && inNotice(res.effectiveQuote) ? { date: res.effective, quote: res.effectiveQuote } : null; }
 function validateChanges(changes) {
   const valid = [], invalid = [];
   for (const c of changes || []) {
     if (c.op === "change") {
       const r = state.rules.find(x => x.id === c.id);
-      if (r && c.param === "days" && typeof r.days === "number" && Number.isFinite(+c.to) && c.quote) valid.push(c); else invalid.push(c);
+      if (r && c.param === "days" && typeof r.days === "number" && Number.isFinite(+c.to) && inNotice(c.quote)) valid.push(c); else invalid.push(c);
     } else if (c.op === "add" && c.rule) {
       const r = c.rule;
       const kindOk = (r.kind === "minDays" || r.kind === "maxDays") && CONFIG.allowedFields.includes(r.field) && Number.isFinite(+r.days);
-      if (kindOk && Array.isArray(r.channels) && c.quote && !state.rules.find(x => x.id === r.id)) valid.push(c); else invalid.push(c);
+      if (kindOk && Array.isArray(r.channels) && inNotice(c.quote) && !state.rules.find(x => x.id === r.id)) valid.push(c); else invalid.push(c);
     } else invalid.push(c);
   }
   return { valid, invalid };
@@ -650,7 +673,7 @@ async function propose() {
   }
   clearInterval(tick); s0.busy = false;
   if (state !== s0) return;
-  if (res) { const { valid, invalid } = validateChanges(res.changes); state.proposal = { valid, invalid, notes: res.notes || [], src }; }
+  if (res) { const { valid, invalid } = validateChanges(res.changes); state.proposal = { valid, invalid, notes: res.notes || [], src, eff: validEffective(res), effRaw: res.effective || null }; }
   render();
 }
 const stripMeta = r => { const o = Object.assign({}, r); delete o._new; delete o._changed; return o; };
@@ -658,17 +681,19 @@ function applyProposal() {
   if (!state.reviewed) runReview(true);
   const before = verdicts();
   const parts = [];
+  const eff = state.proposal.eff ? state.proposal.eff.date : null;
   for (const c of state.proposal.valid) {
-    if (c.op === "change") { const r = state.rules.find(x => x.id === c.id); parts.push(`${r.id} ${r.days}일 → ${c.to}일`); r.days = +c.to; r._changed = true; }
-    else { const r = Object.assign({ onFail: "확인 필요" }, c.rule); r.label = r.label || c.summary; r._new = true; state.rules.push(r); parts.push(`${r.id} 신설`); }
+    if (c.op === "change") { const r = state.rules.find(x => x.id === c.id); parts.push(`${r.id} ${r.days}일 → ${c.to}일`); if (eff) { r.prevDays = r.days; r.from = eff; } r.days = +c.to; r._changed = true; }
+    else { const r = Object.assign({ onFail: "확인 필요" }, c.rule); r.label = r.label || c.summary; if (eff) r.from = eff; r._new = true; state.rules.push(r); parts.push(`${r.id} 신설`); }
   }
+  const beforeN = eff ? allApps().filter(a => a.date < eff).length : 0;
   const after = verdicts(), changedList = [];
   state.changed = {};
   for (const a of allApps()) if (before[a.id] && after[a.id] && before[a.id].status !== after[a.id].status) {
     state.changed[a.id] = true; changedList.push({ id: a.id, customer: a.customer, from: before[a.id].status, to: after[a.id].status });
   }
-  state.history.push(`${CONFIG.today} ${CONFIG.manager} 본사 공문 반영: ${parts.join(", ")}`);
-  state.proposal.applied = true; state.proposal.changedList = changedList;
+  state.history.push(`${CONFIG.today} ${CONFIG.manager} 본사 공문 반영: ${parts.join(", ")}${eff ? ` (${eff} 신청분부터)` : ""}`);
+  state.proposal.applied = true; state.proposal.changedList = changedList; state.proposal.beforeN = beforeN;
   toast(`규칙을 바꾸고 ${allApps().length}건을 다시 판정했어요. 바뀐 건 ${changedList.length}건이에요.`);
   render();
 }
@@ -696,10 +721,10 @@ function showScene(n) {
   if (n === 3) state.selected = "DEMO-007";
   if (n === 4) { const c = DEMO_DATA.cache.reads[NEW_ID + "_등록증"]; if (c) addNewApp(c, "cache"); }
   if (n === 5) { state.tab = "rules"; state.notice = (window.SAMPLE_NOTICE || "").trim();
-    const r = DEMO_DATA.cache.rules; if (r && r.changes) { const { valid, invalid } = validateChanges(r.changes); state.proposal = { valid, invalid, notes: r.notes || [], src: "미리 만든 변경안" }; } }
+    const r = DEMO_DATA.cache.rules; if (r && r.changes) { const { valid, invalid } = validateChanges(r.changes); state.proposal = { valid, invalid, notes: r.notes || [], src: "미리 만든 변경안", eff: validEffective(r), effRaw: r.effective || null }; } }
   if (n === 6) {
     state.tab = "result";
-    const seed = [["DEMO-007", "보완 요청", "09:12"], ["DEMO-004", "보완 요청", "09:15"], ["DEMO-020", "정상", "09:21"]]; // 020: AI 보류 → 담당자가 업무용 구매로 판단해 정상
+    const seed = [["DEMO-007", "보완 요청", "09:12"], ["DEMO-004", "보완 요청", "09:15"], ["DEMO-020", "정상", "09:21"]]; // 020: 종목 '산업용 기계 리스'의 '리스'로 R6 보류 → 담당자가 자동차 리스가 아님을 보고 정상
     for (const [id, result, at] of seed) {
       state.decisions[id] = { result, by: CONFIG.manager, at, text: (state.drafts[id] || {}).text || "" };
       state.log.push({ time: at, by: CONFIG.manager, id, ai: evaluate(allApps().find(a => a.id === id)).status, final: result });

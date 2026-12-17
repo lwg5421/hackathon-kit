@@ -12,9 +12,12 @@ with sync_playwright() as p:
     pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto(URL); pg.wait_for_timeout(800)
+    print("첫 연결 표시:", pg.inner_text("#conn"))
+    t0 = time.time(); pg.wait_for_function("() => !document.querySelector('#conn').textContent.includes('확인 중')", timeout=45000)
+    print(f"연결 확인 {time.time()-t0:.1f}초 →", end=" ")
     print("연결 표시:", pg.inner_text("#conn"))
     # 장면 1 → 2
-    pg.get_by_role("button", name="AI로 먼저 검토").click(); pg.wait_for_timeout(2600)
+    pg.get_by_role("button", name="AI가 읽은 값으로 대조").click(); pg.wait_for_timeout(2600)
     print("요약:", pg.inner_text("#counts").replace("\n", " "))
     # 장면 3
     pg.get_by_text("DEMO-007").first.click(); pg.wait_for_timeout(300)

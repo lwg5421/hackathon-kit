@@ -123,17 +123,18 @@ RULES_PROMPT = """너는 딜러사 영업관리팀의 규칙 관리 담당을 �
 - 변경마다 공문 문장을 한 글자도 바꾸지 않고 그대로 인용한다(quote). 인용할 문장이 없으면 그 변경은 만들지 않는다.
 - 기존 규칙의 숫자만 바뀌면 op "change", 새 조건이면 op "add"(id는 기존 다음 번호).
 - 기준이 그대로라고 적힌 항목은 변경안에 넣지 않는다.
-- 시행일·예외처럼 규칙표로 옮길 수 없거나 모호한 내용은 notes에 한 줄로 적는다.
+- 공문에 '언제 신청분부터 적용'하는지 날짜가 있으면 effective에 YYYY-MM-DD로, 그 문장을 effectiveQuote에 그대로 적는다. 날짜가 없으면 effective는 null. 시행일은 화면이 effective로 처리하므로 notes에 다시 적지 않는다.
+- 예외·조건처럼 규칙표로 옮길 수 없거나 모호한 내용은 notes에 한 줄로 적는다.
 - 공문에 없는 내용을 만들지 않는다.
 </지킬것>
 <출력>JSON 하나만 쓴다. 설명이나 코드 블록 표시를 쓰지 않는다.
-예: {{"changes": [{{"op": "change", "id": "R4", "param": "days", "from": 365, "to": 200, "summary": "재구매 보유 기간 365일 → 200일", "quote": "…공문 문장…"}}, {{"op": "add", "rule": {{"id": "R9", "label": "…", "channels": ["법인"], "kind": "maxDays", "field": "사업자등록증.발급일", "days": 30, "onFail": "확인 필요"}}, "summary": "…", "quote": "…"}}], "notes": ["…"]}}
+예: {{"changes": [{{"op": "change", "id": "R4", "param": "days", "from": 365, "to": 200, "summary": "재구매 보유 기간 365일 → 200일", "quote": "…공문 문장…"}}, {{"op": "add", "rule": {{"id": "R9", "label": "…", "channels": ["법인"], "kind": "maxDays", "field": "사업자등록증.발급일", "days": 30, "onFail": "확인 필요"}}, "summary": "…", "quote": "…"}}], "effective": "2027-03-01", "effectiveQuote": "…공문 문장…", "notes": ["…"]}}
 </출력>"""
 
 
 def propose_rules(notice, rules):
     out, sec = run_claude(RULES_PROMPT.format(notice=notice, rules=json.dumps(rules, ensure_ascii=False, indent=1)))
     data = parse_json(out)
-    data.setdefault("changes", []); data.setdefault("notes", [])
+    data.setdefault("changes", []); data.setdefault("notes", []); data.setdefault("effective", None)
     data["seconds"] = sec; data["model"] = MODEL
     return data

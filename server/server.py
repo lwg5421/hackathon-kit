@@ -51,6 +51,10 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(200, self.read(req))
             if self.path == "/api/draft":
                 return self.send_json(200, ai_core.draft_message(req))
+            if self.path == "/api/ping":
+                # 실제로 Claude가 답하는지 짧게 확인(로그인 만료·인터넷 끊김이면 실패)
+                out, sec = ai_core.run_claude("OK라고만 답하세요.", timeout=25)
+                return self.send_json(200, {"ok": "OK" in out.upper(), "seconds": sec})
             if self.path == "/api/rules":
                 return self.send_json(200, ai_core.propose_rules(req.get("notice", ""), req.get("rules", [])))
             return self.send_json(404, {"error": "없는 주소예요"})

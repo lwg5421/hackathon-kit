@@ -41,11 +41,12 @@ with sync_playwright() as p:
     ctx.add_init_script(OVERLAY)
     pg = ctx.new_page()
     pg.goto(URL); pg.wait_for_timeout(1200)
+    pg.wait_for_function("() => !document.querySelector('#conn').textContent.includes('확인 중')", timeout=45000)
     assert "실시간" in pg.inner_text("#conn"), "서버(실시간 AI)가 꺼져 있어요"
     pg.mouse.move(W / 2, H / 2)
 
     cap(pg, "단계 1 - 검토할 차량 지원금 신청 24건, 아직 검토 전 (시연용 가짜 데이터)"); pg.wait_for_timeout(3000)
-    cap(pg, "단계 2 - AI로 먼저 검토: 미리 읽은 서류를 규칙 7개와 대조")
+    cap(pg, "단계 2 - 도착 때 AI가 읽어 둔 값을 규칙 7개와 대조")
     click(pg, pg.locator("#btnReview"), 2600); pg.wait_for_timeout(1500)
 
     cap(pg, "단계 3 - 걸린 건: 등록증 소유자와 신청 고객 이름이 다름")
@@ -53,6 +54,9 @@ with sync_playwright() as p:
     pg.mouse.move(1000, 560, steps=12); pg.wait_for_timeout(1200)
     cap(pg, "단계 3 - 담당자가 근거를 보고 확정, 기록이 남음")
     click(pg, pg.get_by_role("button", name="보완 요청으로 확정"), 2000)
+    cap(pg, "단계 3 - 종목의 '리스'로 보류된 건: 기계 리스 회사라 담당자가 정상 확정, 따로 셈")
+    click(pg, pg.locator("#rows tr[data-id='DEMO-020']"), 2200)
+    click(pg, pg.get_by_role("button", name="정상으로 확정"), 2000)
 
     cap(pg, "단계 4 - 새로 들어온 서류를 Claude가 지금 읽음")
     click(pg, pg.get_by_role("button", name="새 서류 읽히기"), 1500)
@@ -65,11 +69,11 @@ with sync_playwright() as p:
     click(pg, pg.get_by_role("button", name="샘플 공문 붙여넣기"), 1500)
     click(pg, pg.get_by_role("button", name="AI로 규칙 변경안 만들기"), 300)
     pg.wait_for_selector("#btnApply", timeout=120000)
-    cap(pg, "단계 5 - 바뀐 조건 2개를 공문 문장과 함께 보여 줌"); pg.wait_for_timeout(3500)
-    cap(pg, "단계 5 - 적용하면 25건을 다시 판정, 2건이 바뀜")
+    cap(pg, "단계 5 - 바뀐 조건 2개와 시행일을 공문 문장과 함께 보여 줌"); pg.wait_for_timeout(4000)
+    cap(pg, "단계 5 - 적용하면 25건을 다시 판정, 2건이 바뀜(시행일 전 11건은 기존 기준)")
     click(pg, pg.get_by_role("button", name="변경안 적용"), 3000)
 
-    cap(pg, "단계 6 - 건당 12분 → 4분(가정), 확정 기록과 결과 내려받기")
+    cap(pg, "단계 6 - 건당 12분 → 4분(가정), 확정 기록·AI와 다르게 정한 건수, 결과 내려받기")
     click(pg, pg.get_by_role("button", name="결과", exact=True), 3000)
     pg.mouse.move(1150, 420, steps=12); pg.wait_for_timeout(3000)
     cap(pg, ""); pg.wait_for_timeout(500)

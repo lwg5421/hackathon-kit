@@ -9,7 +9,7 @@
    "소유자": "박서준"
   },
   "unreadable": [],
-  "seconds": 10.2,
+  "seconds": 6.9,
   "model": "haiku"
  },
  "DEMO-002_등록증": {
@@ -22,7 +22,7 @@
    "소유자": "정민호"
   },
   "unreadable": [],
-  "seconds": 10.3,
+  "seconds": 8.4,
   "model": "haiku"
  },
  "DEMO-003_사업자등록증": {
@@ -37,7 +37,7 @@
    "발급일": "2026-11-20"
   },
   "unreadable": [],
-  "seconds": 10.5,
+  "seconds": 7.3,
   "model": "haiku"
  },
  "DEMO-004_등록증": {
@@ -52,10 +52,10 @@
   "unreadable": [
    {
     "field": "최초등록일",
-    "reason": "흐리게 가려져 날짜 숫자를 확인할 수 없음"
+    "reason": "흐려서 숫자가 보이지 않음"
    }
   ],
-  "seconds": 12.9,
+  "seconds": 7.3,
   "model": "haiku"
  },
  "DEMO-005_등록증": {
@@ -68,7 +68,7 @@
    "소유자": "오태현"
   },
   "unreadable": [],
-  "seconds": 9.4,
+  "seconds": 6.6,
   "model": "haiku"
  },
  "DEMO-006_등록증": {
@@ -81,7 +81,7 @@
    "소유자": "윤가은"
   },
   "unreadable": [],
-  "seconds": 11.1,
+  "seconds": 7.8,
   "model": "haiku"
  },
  "DEMO-007_등록증": {
@@ -94,7 +94,7 @@
    "소유자": "김하늘"
   },
   "unreadable": [],
-  "seconds": 9.8,
+  "seconds": 6.8,
   "model": "haiku"
  },
  "DEMO-008_사업자등록증": {
@@ -109,7 +109,7 @@
    "발급일": "2026-12-01"
   },
   "unreadable": [],
-  "seconds": 8.8,
+  "seconds": 6.1,
   "model": "haiku"
  },
  "DEMO-009_등록증": {
@@ -122,7 +122,7 @@
    "소유자": "서지훈"
   },
   "unreadable": [],
-  "seconds": 10.3,
+  "seconds": 8.2,
   "model": "haiku"
  },
  "DEMO-010_등록증": {
@@ -135,7 +135,7 @@
    "소유자": "문채원"
   },
   "unreadable": [],
-  "seconds": 11.5,
+  "seconds": 7.6,
   "model": "haiku"
  },
  "DEMO-011_등록증": {
@@ -148,7 +148,7 @@
    "소유자": "임재현"
   },
   "unreadable": [],
-  "seconds": 10.4,
+  "seconds": 6.8,
   "model": "haiku"
  },
  "DEMO-012_등록증": {
@@ -161,7 +161,7 @@
    "소유자": "배수아"
   },
   "unreadable": [],
-  "seconds": 10.0,
+  "seconds": 7.8,
   "model": "haiku"
  },
  "DEMO-013_사업자등록증": {
@@ -176,7 +176,7 @@
    "발급일": "2026-10-28"
   },
   "unreadable": [],
-  "seconds": 9.2,
+  "seconds": 6.7,
   "model": "haiku"
  },
  "DEMO-014_등록증": {
@@ -189,7 +189,7 @@
    "소유자": "조현우"
   },
   "unreadable": [],
-  "seconds": 10.2,
+  "seconds": 6.7,
   "model": "haiku"
  },
  "DEMO-015_등록증": {
@@ -202,7 +202,7 @@
    "소유자": "신동혁"
   },
   "unreadable": [],
-  "seconds": 12.2,
+  "seconds": 8.2,
   "model": "haiku"
  },
  "DEMO-016_등록증": {
@@ -215,7 +215,7 @@
    "소유자": "황보라"
   },
   "unreadable": [],
-  "seconds": 9.2,
+  "seconds": 6.9,
   "model": "haiku"
  },
  "DEMO-017_사업자등록증": {
@@ -230,7 +230,7 @@
    "발급일": "2026-06-01"
   },
   "unreadable": [],
-  "seconds": 9.8,
+  "seconds": 6.8,
   "model": "haiku"
  },
  "DEMO-018_등록증": {
@@ -243,7 +243,7 @@
    "소유자": "권나윤"
   },
   "unreadable": [],
-  "seconds": 9.5,
+  "seconds": 6.7,
   "model": "haiku"
  },
  "DEMO-019_사업자등록증": {
@@ -258,22 +258,22 @@
    "발급일": "2026-11-25"
   },
   "unreadable": [],
-  "seconds": 8.9,
+  "seconds": 6.4,
   "model": "haiku"
  },
  "DEMO-020_사업자등록증": {
   "type": "사업자등록증",
   "fields": {
-   "상호": "(주)드림카렌탈",
+   "상호": "(주)드림산업기계",
    "대표자": "표성민",
    "등록번호": "000-00-00020",
    "개업연월일": "2020-10-05",
    "업태": "사업시설 관리 및 임대업",
-   "종목": "자동차 임대업",
+   "종목": "산업용 기계 리스",
    "발급일": "2026-12-02"
   },
   "unreadable": [],
-  "seconds": 10.6,
+  "seconds": 6.7,
   "model": "haiku"
  },
  "DEMO-021_등록증": {
@@ -286,7 +286,7 @@
    "소유자": "송민재"
   },
   "unreadable": [],
-  "seconds": 9.4,
+  "seconds": 6.8,
   "model": "haiku"
  },
  "DEMO-023_등록증": {
@@ -299,7 +299,7 @@
    "소유자": "안소희"
   },
   "unreadable": [],
-  "seconds": 8.6,
+  "seconds": 7.2,
   "model": "haiku"
  },
  "DEMO-024_등록증": {
@@ -312,7 +312,7 @@
    "소유자": "남궁준"
   },
   "unreadable": [],
-  "seconds": 9.6,
+  "seconds": 7.6,
   "model": "haiku"
  },
  "DEMO-025_등록증": {
@@ -325,7 +325,7 @@
    "소유자": "차은비"
   },
   "unreadable": [],
-  "seconds": 8.4,
+  "seconds": 6.8,
   "model": "haiku"
  }
 }

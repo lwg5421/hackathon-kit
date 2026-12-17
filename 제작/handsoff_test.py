@@ -21,9 +21,10 @@ with sync_playwright() as p:
     pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto(URL); pg.wait_for_timeout(800)
+    pg.wait_for_function("() => !document.querySelector('#conn').textContent.includes('확인 중')", timeout=45000)
     print("연결:", pg.inner_text("#conn"))
 
-    # 1. [AI로 먼저 검토] 5번 연타
+    # 1. [AI가 읽은 값으로 대조] 5번 연타
     btn = pg.locator("#btnReview")
     for _ in range(5):
         btn.click(force=True)
