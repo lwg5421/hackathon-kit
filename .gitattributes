@@ -1,0 +1,3 @@
+# impeccable 실행 스크립트는 sh 라서 Windows 줄바꿈(CRLF)이면 고장 난다
+.claude/skills/impeccable/scripts/** -text
+.claude/** text eol=lf
