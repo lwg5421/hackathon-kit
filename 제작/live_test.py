@@ -40,7 +40,7 @@ with sync_playwright() as p:
     print("적용 후:", pg.inner_text("#proposal").replace("\n", " / "))
     pg.screenshot(path=str(SHOTS / "live_scene5.png"))
     # 장면 6
-    pg.get_by_role("button", name="이번 주 결과").click(); pg.wait_for_timeout(300)
+    pg.get_by_role("button", name="결과", exact=True).click(); pg.wait_for_timeout(300)
     print("결과:", pg.inner_text("#weekly")[:200].replace("\n", " / "))
     with pg.expect_download() as d:
         pg.get_by_role("button", name="결과 내려받기").click()

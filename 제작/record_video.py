@@ -44,7 +44,7 @@ with sync_playwright() as p:
     assert "실시간" in pg.inner_text("#conn"), "서버(실시간 AI)가 꺼져 있어요"
     pg.mouse.move(W / 2, H / 2)
 
-    cap(pg, "단계 1 - 이번 주 지원금 신청 24건, 아직 검토 전 (시연용 가짜 데이터)"); pg.wait_for_timeout(3000)
+    cap(pg, "단계 1 - 검토할 차량 지원금 신청 24건, 아직 검토 전 (시연용 가짜 데이터)"); pg.wait_for_timeout(3000)
     cap(pg, "단계 2 - AI로 먼저 검토: 미리 읽은 서류를 규칙 7개와 대조")
     click(pg, pg.locator("#btnReview"), 2600); pg.wait_for_timeout(1500)
 
@@ -70,7 +70,7 @@ with sync_playwright() as p:
     click(pg, pg.get_by_role("button", name="변경안 적용"), 3000)
 
     cap(pg, "단계 6 - 건당 12분 → 4분(가정), 확정 기록과 결과 내려받기")
-    click(pg, pg.get_by_role("button", name="이번 주 결과"), 3000)
+    click(pg, pg.get_by_role("button", name="결과", exact=True), 3000)
     pg.mouse.move(1150, 420, steps=12); pg.wait_for_timeout(3000)
     cap(pg, ""); pg.wait_for_timeout(500)
     video = pg.video
