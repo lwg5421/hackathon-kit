@@ -49,16 +49,23 @@
 | 폴더·파일 | 무엇 |
 |---|---|
 | `PROMPT.md` | AI가 가장 먼저 읽는 지시서(짧은 핵심) |
-| `지침/` | 단계별 자세한 지침 10개. AI가 단계마다 열어 봄 |
+| `지침/` | 단계별 자세한 지침 11개. AI가 단계마다 열어 봄 |
+| `templates/` | 진행기록, 앱 뼈대, 확인 묶음(check.py), 덱 스크립트. AI가 복사해서 시작함 |
 | `CLAUDE.md` | 대화가 길어져도 유지되는 규칙 |
-| `조사자료/` | 이 키트를 만들 때 조사한 자료 22개 |
+| `조사자료/` | 이 키트를 만들 때 조사한 자료(목차 포함 23개) |
 | `tools/` | 준비 점검, PPT 내보내기, 영상 만들기 스크립트 |
 | `assets/` | 글꼴(Pretendard)과 차트 라이브러리 |
 | `hackathon/` | 결과물이 생기는 곳 |
 
 ## 6. 알아 둘 것
 
-- 이 PC에 맞춰 준비했습니다. 다른 PC에서는 `tools\준비점검.ps1`의 '없음' 항목부터 설치해야 합니다.
+- 이 PC에 맞춰 준비했습니다. 다른 PC에서는 `tools\준비점검.ps1`을 돌리고 '없음' 항목을 설치합니다.
+  - 파이썬: `pip install --user python-pptx edge-tts imageio-ffmpeg playwright pillow openpyxl matplotlib pandas`
+  - 덱 도구: `C:\dev\deck-tools` 폴더를 만들고 그 안에서 `npm install pptxgenjs@4.0.1 dom-to-pptx@2.1.3`, 그리고 키트의 `tools\export_png.ps1`을 그 폴더에 복사
+  - 글꼴: Pretendard TTF 설치(github.com/orioncactus/pretendard). PowerPoint와 Edge가 있어야 합니다.
+- 결과물은 1회차와 최종 때 OneDrive의 `해커톤_백업` 폴더에 자동으로 복사됩니다. 그래도 발표 전에 USB에 한 번 더 복사해 두세요.
+- AI 장면은 API 키가 없으면 미리 만든 결과로 시연합니다. 행사에서 키를 받을 수 있는지 미리 물어보세요.
+- 저장소는 비공개입니다. `지침/사내맥락.md`에 회사와 팀 정보가 있으니 공개로 바꾸거나 남에게 공유할 때는 그 파일을 빼세요.
 - 5판은 Claude Code용입니다. claude.ai 웹에서 쓰려면 `PROMPT.md`와 `지침/`의 파일을 모두 첨부해야 합니다.
 - 내레이션은 남자 목소리(`ko-KR-InJoonNeural`)로 정해 두었습니다.
 - 데모는 가짜 데이터로 합니다. 실제 고객 정보는 넣지 마세요.

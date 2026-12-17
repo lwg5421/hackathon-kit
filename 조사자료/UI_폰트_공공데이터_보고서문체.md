@@ -36,8 +36,8 @@
   - 주 데이터는 흰 면 하나에 1px 테두리, 둥글기 16으로 담는다.
   - 카드를 여러 장으로 쪼개지 않는다.
 - **시험 화면 파일**
-  - 화면: C:\Users\user\AppData\Local\Temp\claude\s\221652794367\scratchpad\ui_research\test\index.html
-  - 스크린샷: C:\Users\user\AppData\Local\Temp\claude\s\221652794367\scratchpad\ui_research\shot_1440x900.png
+  - 화면: (임시 폴더)\ui_research\test\index.html
+  - 스크린샷: (임시 폴더)\ui_research\shot_1440x900.png
 - **출처**
   - https://toss.im/tossfeed/article/tossproductprinciples
   - https://tailwindcss.com/docs/installation/play-cdn
@@ -101,7 +101,7 @@
 
 주의:
 - 통계누리와 KAIDA 주소는 공식 API가 아니다. 출처에는 화면 주소를 적는다.
-- 받은 원본 파일: C:\Users\user\AppData\Local\Temp\claude\s\221652794367\scratchpad\data_research
+- 받은 원본 파일: (임시 폴더)\data_research
 
 ## 4. 한국 대기업 보고서 문체
 

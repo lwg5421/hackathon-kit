@@ -80,8 +80,8 @@
 
 ## 시험 파일
 
-- FLUX 사진(품질 양호): C:\Users\user\AppData\Local\Temp\claude\s\221652794367\scratchpad\mcp_research\flux_showroom.jpg
-- 한글이 깨진 예: C:\Users\user\AppData\Local\Temp\claude\s\221652794367\scratchpad\mcp_research\flux_korean.jpg
+- FLUX 사진(품질 양호): (임시 폴더)\mcp_research\flux_showroom.jpg
+- 한글이 깨진 예: (임시 폴더)\mcp_research\flux_korean.jpg
 
 ## 출처
 

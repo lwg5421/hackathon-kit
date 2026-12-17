@@ -1,20 +1,23 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <style>
-@font-face { font-family: "KR"; src: url("file:///C:/Windows/Fonts/NotoSansKR-VF.ttf"); font-weight: 100 900; }
+/* 키트 assets/fonts 의 woff2 를 이 파일 옆 fonts/ 폴더로 복사해 쓴다 */
+@font-face { font-family: "KR"; src: url("fonts/Pretendard-Bold.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "KR"; src: url("fonts/Pretendard-ExtraBold.woff2") format("woff2"); font-weight: 800; }
 html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#111;font-family:"KR",sans-serif}
 #bg{position:absolute;inset:0;background:url("photo.jpg") center/cover;transform-origin:50% 50%}
-#shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.72) 100%)}
+#shade{position:absolute;left:0;right:0;bottom:0;height:40%;background:rgba(0,0,0,.55)}
 #cap{position:absolute;left:160px;right:160px;bottom:120px;font-size:64px;font-weight:700;line-height:1.3;color:#fff;letter-spacing:-1px}
 #cap span{opacity:.35}
 #cap span.on{opacity:1}
-#big{position:absolute;left:160px;top:170px;font-size:220px;font-weight:900;color:#fff;letter-spacing:-6px}
+#big{position:absolute;left:160px;top:170px;font-size:220px;font-weight:800;color:#fff;letter-spacing:-6px}
 </style></head>
 <body><div id="bg"></div><div id="shade"></div><div id="big"></div><div id="cap"></div>
 <script>
 // TIMELINE은 build.py가 채운다: [{start, end, text, words:[{t,d,w}]}]
 const TIMELINE = /*TIMELINE*/[];
 const DURATION = /*DURATION*/0;
+const BIG = ""; // 마지막 대사에서 크게 보일 글자. 발표/원본.md 의 값만 쓴다. 비우면 안 보인다.
 const ease = x => x<0?0:x>1?1:(1-Math.cos(Math.PI*x))/2;
 window.seek = function(t){
   // 켄 번스: 전체 길이 동안 1.00 → 1.12 확대, 왼쪽으로 40px 이동
@@ -32,7 +35,7 @@ window.seek = function(t){
   const last = TIMELINE[TIMELINE.length-1];
   const big = document.getElementById('big');
   const a = last ? ease((t-last.start)/0.5) : 0;
-  big.textContent = '1일 → 10분';
+  big.textContent = BIG;
   big.style.opacity = a; big.style.transform = `translateY(${(1-a)*30}px)`;
 };
 window.seek(0);

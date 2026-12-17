@@ -1,5 +1,5 @@
 # 대사 MP3들 → 타임라인 → 내레이션 WAV → HTML seek(t) 프레임 → H.264 MP4(소리 포함)
-# 사용: python build.py <work_dir>   (work_dir 안에 tts/narration.json, tts/*.mp3, photo.jpg, index.html)
+# 사용: python build.py <work_dir>   (work_dir 안에 tts/narration.json, tts/*.mp3, photo.jpg, index.html, fonts/*.woff2)
 import json, subprocess, sys, wave, pathlib, time
 import imageio_ffmpeg
 from playwright.sync_api import sync_playwright

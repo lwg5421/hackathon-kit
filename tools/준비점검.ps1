@@ -10,7 +10,7 @@ function Test-Item2($name, [scriptblock]$test, $fix) {
 }
 $env:PYTHONUTF8 = "1"
 Test-Item2 "Python 3" { (python --version) -match "Python 3" } "python 설치 필요"
-foreach ($m in "pptx","edge_tts","imageio_ffmpeg","playwright","cv2","PIL","openpyxl","matplotlib","pandas","requests","lxml","defusedxml") {
+foreach ($m in "pptx","edge_tts","imageio_ffmpeg","playwright","PIL","openpyxl","matplotlib","pandas") {
   Test-Item2 ("python 패키지 " + $m) ([scriptblock]::Create("python -c `"import $m`" 2>`$null; `$LASTEXITCODE -eq 0")) ("python -m pip install --user " + $m)
 }
 Test-Item2 "ffmpeg (imageio-ffmpeg 내장)" { $p = python -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())"; Test-Path $p } "python -m pip install --user imageio-ffmpeg"

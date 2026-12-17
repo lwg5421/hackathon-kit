@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>(채울 곳) 앱 이름</title>
+<!-- 1) 오류 표시 장치: 본 코드와 떨어진 첫 script. 주소 뒤 ?debug 일 때만 보인다 -->
+<script>
+(function () {
+  var DEBUG = /[?&]debug\b/.test(location.search);
+  function show(msg) {
+    if (!DEBUG) return;
+    var b = document.getElementById("__err") || document.createElement("div");
+    b.id = "__err";
+    b.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgb(200,32,47);color:white;font:14px/1.5 monospace;padding:8px 16px;white-space:pre-wrap;max-height:40vh;overflow:auto";
+    b.textContent = (b.textContent ? b.textContent + "\n" : "") + msg;
+    (document.body || document.documentElement).appendChild(b);
+  }
+  window.addEventListener("error", function (e) { show("오류: " + e.message + " (" + (e.filename || "").split("/").pop() + ":" + e.lineno + ")"); });
+  window.addEventListener("unhandledrejection", function (e) { show("오류(비동기): " + (e.reason && e.reason.message || e.reason)); });
+})();
+</script>
+<style>
+/* 2) 글꼴: 키트 assets/fonts 의 woff2 4개를 app/fonts/ 로 복사한다 */
+@font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-ExtraBold.woff2") format("woff2"); font-weight: 800; font-display: block; }
+
+/* 3) 토큰: 색과 둥글기는 여기서만 정한다. 설계.md 의 디자인 방향 값으로 바꾼다 */
+:root {
+  --bg: #F2F4F6; --surface: #FFFFFF; --text: #191F28; --text-2: #4E5968; --line: #E5E8EB;
+  --primary: #1B64DA; --primary-ink: #FFFFFF; --danger: #C8202F; --warn: #9E5200; --ok: #007A45;
+  --danger-bg: #FDECEE; --warn-bg: #FFF4E5; --ok-bg: #E8F5EE;
+  --r-s: 6px; --r-m: 10px; --r-l: 16px;
+  --font: "Pretendard", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 16px; line-height: 1.6;
+  word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font-size: 30px; font-weight: 800; } h2 { font-size: 20px; font-weight: 700; }
+.num { font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; }
+header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+header.top p { margin: 4px 0 0; color: var(--text-2); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); padding: 24px; }
+.scene { display: none; } .scene.on { display: block; }
+.btn { font: inherit; font-weight: 600; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: var(--r-m);
+  padding: 10px 18px; cursor: pointer; transition: background-color .15s, border-color .15s; }
+.btn:hover { background: var(--bg); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+.btn.primary:hover { filter: brightness(.95); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid var(--line); }
+th { position: sticky; top: 0; background: var(--surface); color: var(--text-2); font-weight: 600; font-size: 15px; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+.badge { display: inline-block; font-size: 14px; font-weight: 600; padding: 2px 8px; border-radius: var(--r-s); }
+.badge.danger { color: var(--danger); background: var(--danger-bg); }
+.badge.warn { color: var(--warn); background: var(--warn-bg); }
+.badge.ok { color: var(--ok); background: var(--ok-bg); }
+#toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--surface);
+  padding: 10px 18px; border-radius: var(--r-m); font-weight: 600; display: none; z-index: 1000; }
+#reset { position: fixed; right: 12px; bottom: 12px; font-size: 14px; padding: 6px 10px; color: var(--text-2); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 id="appName"></h1>
+      <p id="appDesc"></p>
+    </div>
+  </header>
+
+  <!-- 4) 장면: 설계.md 의 데모 시나리오 순서대로 data-scene 을 붙인다. 화면은 1~2개, 장면은 그 안의 단계 -->
+  <section class="scene panel" data-scene="1">
+    <h2>(채울 곳) 장면 1 — 문제 상황</h2>
+    <p>(채울 곳)</p>
+    <button class="btn primary" data-next>(채울 곳) 동사로 쓴 버튼</button>
+  </section>
+  <section class="scene panel" data-scene="2">
+    <h2>(채울 곳) 장면 2</h2>
+    <table>
+      <thead><tr><th>(채울 곳)</th><th class="r">(채울 곳)</th><th>판정</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p><button class="btn primary" data-next>(채울 곳)</button></p>
+  </section>
+  <section class="scene panel" data-scene="3">
+    <h2>(채울 곳) 장면 3 — 결과 숫자</h2>
+    <p>(채울 곳)</p>
+  </section>
+</div>
+<div id="toast" role="status"></div>
+<button class="btn" id="reset" title="데모 초기화 (숫자 키 0)">초기화</button>
+
+<script>
+// 5) 설정: 이름, 문구, 판정 규칙. 값은 발표/원본.md 와 같아야 한다
+const CONFIG = {
+  appName: "(채울 곳) 앱 이름",
+  appDesc: "(채울 곳) 한 줄 소개",
+  storageKey: "(채울 곳)-앱영문이름",
+  rules: [ /* { id: "r1", label: "판정 규칙 설명", test: row => true/false } */ ],
+};
+// 6) 데모 데이터: 전부 지어낸 것. 실제 사람·번호 금지. 숫자는 발표/원본.md 와 같게
+const DEMO_DATA = [
+  /* { id: 1, name: "(가짜)", amount: 0 } */
+];
+
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(CONFIG.storageKey)); } catch (e) { return null; } },
+  set(v) { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(v)); } catch (e) { /* 저장이 막힌 환경이면 메모리만 쓴다 */ } },
+  clear() { try { localStorage.removeItem(CONFIG.storageKey); } catch (e) {} },
+};
+let state = { scene: 1, data: structuredClone(DEMO_DATA) };
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.display = "none"; }, 2200);
+}
+function scenes() { return [...document.querySelectorAll("[data-scene]")]; }
+function showScene(n) {
+  const all = scenes(); n = Math.max(1, Math.min(n, all.length));
+  all.forEach(s => s.classList.toggle("on", Number(s.dataset.scene) === n));
+  state.scene = n; render();
+}
+function render() {
+  // (채울 곳) state 를 화면에 그린다. 장면마다 필요한 부분만 다시 그린다
+}
+function resetDemo() { store.clear(); state = { scene: 1, data: structuredClone(DEMO_DATA) }; showScene(1); toast("데모를 처음 상태로 되돌렸어요"); }
+
+document.getElementById("appName").textContent = CONFIG.appName;
+document.getElementById("appDesc").textContent = CONFIG.appDesc;
+document.title = CONFIG.appName;
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-next]")) showScene(state.scene + 1);
+});
+document.getElementById("reset").addEventListener("click", resetDemo);
+// 7) 리허설 장치: 숫자 키 1~9 장면 이동, 0 초기화. 입력칸에 커서가 있으면 무시
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input, textarea, select, [contenteditable]") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "0") resetDemo();
+  else if (/^[1-9]$/.test(e.key)) showScene(Number(e.key));
+});
+const q = new URLSearchParams(location.search);
+if (q.has("reset")) resetDemo();
+showScene(Number(q.get("scene")) || 1);
+</script>
+</body>
+</html>

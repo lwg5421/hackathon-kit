@@ -6,7 +6,7 @@
 - 글자, 차트, 표가 모두 PowerPoint 기본 개체라서 바로 고칠 수 있다.
 - **설치 완료(12/17)**:
   - `C:\dev\deck-tools`: pptxgenjs 4.0.1, dom-to-pptx 2.1.3, export_png.ps1
-  - 키트에도 넣어 둠: `tools\export_png.ps1`, `tools\sample_deck_pptxgenjs.js`
+  - 키트에도 넣어 둠: `tools\export_png.ps1`, `templates\build_deck.js`(시험 스크립트를 정리한 덱 템플릿)
 
 ## 순위
 
@@ -62,7 +62,7 @@
 
 ## 시험 결과물
 
-C:\Users\user\AppData\Local\Temp\claude\s\221652794367\scratchpad\deck_research\out
+(임시 폴더)\deck_research\out
 
 ## 출처
 
