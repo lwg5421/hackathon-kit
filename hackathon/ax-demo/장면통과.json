@@ -1,0 +1,10 @@
+[
+  { "id": "S1", "기준": "장면 1에서 보유 고객 40명 표와 [이번 주 연락 대상 고르기] 버튼이 보인다", "status": "통과", "evidence": "shots/scene1_1366x768.png, demo_test.py 제목 확인" },
+  { "id": "S2", "기준": "버튼을 누르면 연락 추천 9명·확인 필요 11명·보류 4명이 원본 값 근거와 함께 보인다", "status": "통과", "evidence": "shots/demo_2_판정.png, demo_test.py '판정 9/11/4'" },
+  { "id": "S3", "기준": "이*수 고객의 시점과 AI 초안('데모용 미리 생성' 표시)이 보이고, 고쳐서 저장된다", "status": "통과", "evidence": "shots/demo_3_고객.png, demo_test.py '저장한 문구' 표시 확인" },
+  { "id": "S4", "기준": "차령 기준 4년 → 3년이면 연락 추천이 9명 → 13명으로 바로 바뀐다", "status": "통과", "evidence": "shots/demo_4_규칙.png, demo_test.py '규칙 변경 13명'" },
+  { "id": "S5", "기준": "[연락 목록 내려받기]로 날짜가 든 CSV(BOM, 13행)가 내려받아진다", "status": "통과", "evidence": "demo_test.py 'CSV 13행+BOM', 파일명 재구매레이더_연락목록_2026-12-18.csv" },
+  { "id": "DECK", "기준": "기획서.pptx가 열리고 장별 PNG에서 넘침·겹침이 없다", "status": "통과", "evidence": "LibreOffice로 열어 PDF 변환, shots/deck/slide-01~12.png 확인, check.py 덱 검사 0개. PowerPoint로는 미확인" },
+  { "id": "SCRIPT", "기준": "대본 5분·2분·30초 버전과 예상 질문이 있다", "status": "통과", "evidence": "발표/대본.md" },
+  { "id": "BACKUP", "기준": "작업 폴더를 OneDrive나 USB에 복사했다", "status": "미통과", "evidence": "클라우드 환경이라 사용자 PC에 직접 복사 불가. ZIP을 보내 사용자가 바탕화면 폴더에 풀도록 함" }
+]

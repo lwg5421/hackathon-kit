@@ -1,0 +1,7 @@
+[
+  { "id": "S1", "기준": "(채울 곳) 장면 1에서 무엇이 보이면 통과인가", "status": "미통과", "evidence": "" },
+  { "id": "S2", "기준": "(채울 곳)", "status": "미통과", "evidence": "" },
+  { "id": "DECK", "기준": "기획서.pptx가 열리고 장별 PNG에서 넘침·겹침이 없다", "status": "미통과", "evidence": "" },
+  { "id": "SCRIPT", "기준": "대본 5분·2분·30초 버전과 예상 질문이 있다", "status": "미통과", "evidence": "" },
+  { "id": "BACKUP", "기준": "작업 폴더를 OneDrive나 USB에 복사했다", "status": "미통과", "evidence": "" }
+]

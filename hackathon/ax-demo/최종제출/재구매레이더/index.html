@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>재구매 레이더</title>
+<!-- 오류 표시 장치: 본 코드와 떨어진 첫 script. 주소 뒤 ?debug 일 때만 보인다 -->
+<script>
+(function () {
+  var DEBUG = /[?&]debug\b/.test(location.search);
+  function show(msg) {
+    if (!DEBUG) return;
+    var b = document.getElementById("__err") || document.createElement("div");
+    b.id = "__err";
+    b.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgb(200,32,47);color:white;font:14px/1.5 monospace;padding:8px 16px;white-space:pre-wrap;max-height:40vh;overflow:auto";
+    b.textContent = (b.textContent ? b.textContent + "\n" : "") + msg;
+    (document.body || document.documentElement).appendChild(b);
+  }
+  window.addEventListener("error", function (e) { show("오류: " + e.message + " (" + (e.filename || "").split("/").pop() + ":" + e.lineno + ")"); });
+  window.addEventListener("unhandledrejection", function (e) { show("오류(비동기): " + (e.reason && e.reason.message || e.reason)); });
+})();
+</script>
+<style>
+@font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-ExtraBold.woff2") format("woff2"); font-weight: 800; font-display: block; }
+
+:root {
+  --bg: #F4F5F7; --surface: #FFFFFF; --subtle: #F8F9FA; --hover: #F1F3F5;
+  --head: #16191D; --head-2: #262B31; --head-line: #3A4048; --head-text: #FFFFFF; --head-muted: #B4BAC3;
+  --text: #1D2125; --text-2: #5E6670; --line: #E2E5E9; --line-2: #CDD2D8;
+  --accent: #0E6E64; --accent-hover: #0A5A52; --accent-ink: #FFFFFF; --accent-soft: #E3F2EF; --accent-text: #0B5D55;
+  --blue-text: #1F4FA8; --blue-soft: #E8EFFC; --warn: #8A4B00; --warn-soft: #FFF3DF; --muted: #4B5563; --muted-soft: #F1F2F4;
+  --urgent: #B42332; --urgent-soft: #FDECEE;
+  --av1: #0E6E64; --av2: #6D4AB0; --av3: #9A5806;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .06);
+  --shadow-l: 0 6px 20px rgba(16, 24, 40, .16);
+  --r-s: 4px; --r-m: 6px; --r-l: 8px;
+  --font: "Pretendard", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.5;
+  word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; letter-spacing: -0.01em; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+.sub { color: var(--text-2); }
+.nowrap { white-space: nowrap; }
+
+/* 머리줄 */
+.top { height: 52px; background: var(--head); color: var(--head-text); display: flex; align-items: center; gap: 20px; padding: 0 20px; }
+.logo { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+.org { color: var(--head-muted); font-size: 14px; padding-left: 16px; border-left: 1px solid var(--head-line); white-space: nowrap; }
+.gsearch { flex: 1; max-width: 420px; height: 34px; border: 1px solid var(--head-line); background: var(--head-2); color: var(--head-text); border-radius: var(--r-m); padding: 0 12px; font-size: 14px; }
+.gsearch::placeholder { color: var(--head-muted); }
+.gsearch:focus { outline: none; border-color: var(--head-muted); }
+.who { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; white-space: nowrap; }
+.who .day { color: var(--head-muted); }
+.av { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; color: var(--accent-ink); font-size: 14px; font-weight: 700; flex: none; }
+.av1 { background: var(--av1); } .av2 { background: var(--av2); } .av3 { background: var(--av3); }
+
+/* 객체 탭 */
+.tabs { background: var(--surface); border-bottom: 1px solid var(--line); display: flex; gap: 4px; padding: 0 20px; }
+.tabs button { border: 0; background: none; height: 44px; padding: 0 12px; font-size: 14px; font-weight: 600; color: var(--text-2); cursor: pointer;
+  border-bottom: 2px solid transparent; display: inline-flex; align-items: center; gap: 6px; transition: color .12s, border-color .12s; }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); }
+.tabs .cnt { font-size: 14px; color: var(--text-2); font-weight: 600; background: var(--muted-soft); border-radius: var(--r-s); padding: 0 6px; font-variant-numeric: tabular-nums; }
+
+.wrap { max-width: 1280px; margin: 0 auto; padding: 20px 24px 40px; }
+.scene { display: none; } .scene.on { display: block; }
+
+/* 버튼 */
+.btn { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: var(--r-m); border: 1px solid var(--line-2); background: var(--surface);
+  font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; box-shadow: var(--shadow); transition: background-color .12s, border-color .12s; }
+.btn:hover { background: var(--hover); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.link { border: 0; background: none; padding: 0; color: var(--accent-text); font-weight: 600; cursor: pointer; white-space: nowrap; text-align: left; }
+.link:hover { text-decoration: underline; }
+:is(.btn, .link, .tabs button, .views button, .path button, input, select, textarea, tr.click, th.sort):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.input { height: 32px; border: 1px solid var(--line-2); border-radius: var(--r-m); background: var(--surface); padding: 0 10px; font-size: 14px; }
+.input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+/* 목록 카드 */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: var(--shadow); }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.bar h1 { font-size: 18px; font-weight: 700; }
+.bar .meta { font-size: 14px; color: var(--text-2); margin-top: 2px; }
+.tools { display: flex; align-items: center; gap: 8px; }
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { position: sticky; top: 0; z-index: 1; background: var(--subtle); color: var(--text-2); font-size: 14px; font-weight: 600; white-space: nowrap; }
+th.sort { cursor: pointer; user-select: none; }
+th.sort:hover { color: var(--text); }
+th.sort[aria-sort="ascending"]::after { content: " ▲"; font-size: 14px; }
+th.sort[aria-sort="descending"]::after { content: " ▼"; font-size: 14px; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+tr.click { cursor: pointer; }
+tr.click:hover td { background: var(--hover); }
+.foot { display: flex; justify-content: space-between; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--text-2); }
+.empty { padding: 28px 16px; text-align: center; color: var(--text-2); }
+.idline { display: block; font-size: 14px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.owner { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.badge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--r-s); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.badge.pick { color: var(--accent-text); background: var(--accent-soft); }
+.badge.check { color: var(--blue-text); background: var(--blue-soft); }
+.badge.hold { color: var(--warn); background: var(--warn-soft); }
+.badge.none { color: var(--muted); background: var(--muted-soft); }
+.why { color: var(--text-2); line-height: 1.7; }
+.why b { color: var(--text); font-weight: 600; }
+.next { font-weight: 600; }
+
+/* 장면 2 */
+.kpi { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.kpi .big { font-size: 44px; font-weight: 800; color: var(--accent); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.kpi .big small { font-size: 20px; margin-left: 2px; }
+.kpi .lbl { font-size: 14px; color: var(--text-2); margin-top: 4px; }
+.views { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r-m); overflow: hidden; }
+.views button { border: 0; border-right: 1px solid var(--line-2); background: var(--surface); height: 32px; padding: 0 12px; font-size: 14px; font-weight: 600; color: var(--text-2); cursor: pointer; white-space: nowrap; }
+.views button:last-child { border-right: 0; }
+.views button:hover { background: var(--hover); color: var(--text); }
+.views button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); }
+
+/* 장면 3: 고객 레코드 */
+.rec-head { padding: 16px; }
+.crumb { font-size: 14px; color: var(--text-2); margin-bottom: 6px; display: flex; gap: 6px; }
+.rec-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.rec-title h1 { font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.path { display: flex; margin: 0 16px 16px; border: 1px solid var(--line-2); border-radius: var(--r-m); overflow: hidden; }
+.path button { flex: 1; border: 0; border-right: 1px solid var(--line-2); background: var(--subtle); height: 34px; font-size: 14px; font-weight: 600; color: var(--text-2); cursor: pointer; white-space: nowrap; }
+.path button:last-child { border-right: 0; }
+.path button:hover { background: var(--hover); color: var(--text); }
+.path button.done { background: var(--accent-soft); color: var(--accent-text); }
+.path button[aria-current="step"] { background: var(--accent); color: var(--accent-ink); }
+.hl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.hl div { padding: 12px 16px; border-right: 1px solid var(--line); }
+.hl div:last-child { border-right: 0; }
+.hl span { display: block; font-size: 14px; color: var(--text-2); }
+.hl b { display: block; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.hl b.urgent { color: var(--urgent); }
+.cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; margin-top: 16px; align-items: start; }
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.card-h h2 { font-size: 15px; font-weight: 700; }
+.card-b { padding: 16px; }
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--r-s); font-size: 14px; font-weight: 600; color: var(--muted); background: var(--muted-soft); white-space: nowrap; }
+.tag.ai { color: var(--blue-text); background: var(--blue-soft); }
+textarea { width: 100%; min-height: 136px; border: 1px solid var(--line-2); border-radius: var(--r-m); padding: 10px 12px; font-size: 15px; line-height: 1.7; resize: vertical; background: var(--surface); }
+.compose-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.keyline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--text-2); }
+.keyrow { display: flex; gap: 8px; margin-top: 10px; }
+.keyrow .input { flex: 1; min-width: 0; }
+.kv { margin: 0; display: grid; grid-template-columns: auto 1fr; }
+.kv dt, .kv dd { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.kv dt { color: var(--text-2); padding-right: 16px; white-space: nowrap; }
+.kv dd { text-align: right; font-variant-numeric: tabular-nums; }
+.tl { list-style: none; margin: 0; padding: 0; }
+.tl li { position: relative; padding: 0 0 14px 20px; }
+.tl li::before { content: ""; position: absolute; left: 4px; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); }
+.tl li::after { content: ""; position: absolute; left: 7px; top: 18px; bottom: 0; width: 2px; background: var(--line); }
+.tl li:last-child::after { display: none; }
+.tl li.future::before { background: var(--urgent); }
+.tl li.today::before { background: var(--accent); }
+.tl b { font-weight: 600; }
+.tl .d { display: block; font-size: 14px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+/* 장면 4 */
+.set { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px; align-items: start; }
+.set-note h1 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.set-note p { color: var(--text-2); line-height: 1.7; margin-bottom: 8px; }
+.rules td { vertical-align: middle; }
+.rules .input { width: 80px; text-align: right; font-variant-numeric: tabular-nums; }
+.unit { margin-left: 8px; color: var(--text-2); }
+.result { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-top: 1px solid var(--line); background: var(--subtle); border-radius: 0 0 var(--r-l) var(--r-l); }
+.delta { font-size: 14px; color: var(--text-2); white-space: nowrap; }
+.delta s { text-decoration: none; font-size: 18px; font-weight: 700; color: var(--text-2); margin: 0 4px; }
+.delta b { font-size: 26px; font-weight: 800; color: var(--accent); margin: 0 2px 0 6px; font-variant-numeric: tabular-nums; }
+
+/* 장면 5: 보드 */
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 16px; background: var(--subtle); border-radius: 0 0 var(--r-l) var(--r-l); }
+.lane h3 { font-size: 14px; font-weight: 700; color: var(--text-2); display: flex; justify-content: space-between; padding: 0 4px 8px; }
+.lane .items { display: flex; flex-direction: column; gap: 8px; min-height: 120px; }
+.item { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-m); padding: 10px 12px; box-shadow: var(--shadow); }
+.item .nm { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+.item .rs { font-size: 14px; color: var(--text-2); margin: 4px 0 8px; }
+.item .ft { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.item select { height: 28px; font-size: 14px; padding: 0 6px; }
+.lane-empty { font-size: 14px; color: var(--text-2); padding: 12px 4px; }
+
+#toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: var(--head); color: var(--head-text); padding: 9px 14px;
+  border-radius: var(--r-m); font-size: 14px; font-weight: 600; box-shadow: var(--shadow-l); display: none; z-index: 1000; }
+#reset { position: fixed; right: 16px; bottom: 16px; height: 28px; padding: 0 10px; }
+@media (max-width: 1100px) { .cols, .set { grid-template-columns: 1fr; } .org { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="logo" id="appName"></span>
+  <span class="org">내쇼날모터스 · 전주 전시장</span>
+  <input class="gsearch" id="q" type="search" placeholder="고객 이름, 차종 검색" aria-label="고객 이름, 차종 검색">
+  <span class="who"><span class="day">기준일 <span class="num" id="today"></span> · 데모 데이터</span><span class="av av1">박</span>박지훈 SC</span>
+</header>
+<nav class="tabs" aria-label="메뉴">
+  <button data-go="1">보유 고객 <span class="cnt" id="mTotal"></span></button>
+  <button data-go="2">이번 주 연락 <span class="cnt" id="mPick"></span></button>
+  <button data-go="5">연락 진행</button>
+  <button data-go="4">판정 기준</button>
+</nav>
+
+<div class="wrap">
+
+  <!-- 장면 1: 보유 고객 -->
+  <section class="scene" data-scene="1" data-menu="1">
+    <div class="card">
+      <div class="bar">
+        <div><h1>보유 고객</h1><p class="meta">DMS 내보내기 2026-12-15 09:00 · <span class="num" id="s1Total"></span>명</p></div>
+        <div class="tools"><button class="btn primary" id="runBtn">이번 주 연락 대상 고르기</button></div>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>고객</th><th>차종</th><th class="sort" data-sort="delivered">출고일</th><th class="sort" data-sort="warrantyEnd">보증 만료</th><th class="sort" data-sort="financeEnd">할부·리스 만기</th><th class="r sort" data-sort="service12m">최근 1년 정비비</th><th>연락 동의</th><th>담당</th></tr></thead>
+          <tbody id="rawRows"></tbody>
+        </table>
+      </div>
+      <div class="foot"><span id="s1Foot"></span><span>열 이름을 누르면 정렬</span></div>
+    </div>
+  </section>
+
+  <!-- 장면 2: 이번 주 연락 -->
+  <section class="scene" data-scene="2" data-menu="2">
+    <div class="card">
+      <div class="bar">
+        <div><h1>이번 주 연락 대상</h1><p class="meta">12월 3주차 (12/14~12/20) · 판정 기준일 <span class="num" id="s2Day"></span></p></div>
+        <div class="tools"><button class="btn" data-go="4">판정 기준</button></div>
+      </div>
+      <div class="kpi">
+        <div><div class="big"><span id="s2Pick"></span><small>명</small></div><p class="lbl">연락 추천 · 보유 고객 <span class="num" id="s2Total"></span>명 중</p></div>
+        <div class="views" role="group" aria-label="판정 거르기">
+          <button data-filter="pick"></button><button data-filter="check"></button><button data-filter="hold"></button><button data-filter="all"></button>
+        </div>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>판정</th><th>고객</th><th>차종</th><th>추천 사유</th><th>다음 할 일</th><th>담당</th></tr></thead>
+          <tbody id="judgedRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 장면 3: 고객 레코드 -->
+  <section class="scene" data-scene="3" data-menu="2">
+    <div class="card">
+      <div class="rec-head">
+        <div class="crumb"><button class="link" data-go="2">이번 주 연락 대상</button><span>/</span><span id="c3Crumb"></span></div>
+        <div class="rec-title">
+          <div><h1><span id="c3Title"></span><span class="badge" id="c3Badge"></span></h1><p class="sub" id="c3Id"></p></div>
+          <div class="tools"><button class="btn" data-go="2">목록</button><button class="btn" id="nextCust">다음 추천 고객</button></div>
+        </div>
+      </div>
+      <div class="path" id="c3Path" role="group" aria-label="연락 단계"></div>
+      <div class="hl" id="c3Hl"></div>
+    </div>
+    <div class="cols">
+      <div class="card">
+        <div class="card-h"><h2>문자 보내기</h2><span class="tag" id="draftTag"></span></div>
+        <div class="card-b">
+          <textarea id="draft" aria-label="보낼 문자"></textarea>
+          <div class="compose-foot">
+            <span class="sub num" id="draftLen"></span>
+            <div class="tools"><button class="btn" id="aiBtn">문구 다시 쓰기</button><button class="btn primary" id="saveBtn">문구 저장</button></div>
+          </div>
+          <div class="keyline"><button class="link" id="keyToggle" aria-expanded="false">AI 연결 설정</button><span>AI에는 이름·연락처를 보내지 않습니다</span></div>
+          <div id="keyBox" hidden>
+            <div class="keyrow"><input class="input" id="apiKey" type="password" placeholder="Claude API 키 (sk-ant-…)" autocomplete="off" aria-label="Claude API 키"><button class="btn" id="keyBtn">키 적용</button></div>
+            <p class="sub" style="margin-top:6px">키는 이 창에만 있고 저장되지 않습니다.</p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>이력</h2><span class="sub">날짜순</span></div>
+        <div class="card-b"><ul class="tl" id="c3Tl"></ul><dl class="kv" id="c3Facts"></dl></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 장면 4: 판정 기준 -->
+  <section class="scene" data-scene="4" data-menu="4">
+    <div class="set">
+      <div class="set-note">
+        <h1>판정 기준</h1>
+        <p>신호가 2개 이상이면 연락 추천, 1개면 확인 필요로 분류합니다.</p>
+        <p>연락 미동의 고객과 최근 30일 안에 상담한 고객은 신호가 있어도 보류하고 담당 SC가 확인합니다.</p>
+        <p>값을 바꾸면 이번 주 연락 대상이 바로 다시 계산됩니다.</p>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>신호</h2><button class="btn" id="ruleReset">기본값으로</button></div>
+        <table class="rules">
+          <thead><tr><th>신호</th><th>기준</th><th class="r">해당 고객</th></tr></thead>
+          <tbody id="ruleRows"></tbody>
+        </table>
+        <div class="result"><span class="sub">이번 주 연락 추천</span><p class="delta">기본<s id="s4Was"></s>→<b id="s4Now"></b>명</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 장면 5: 연락 진행 -->
+  <section class="scene" data-scene="5" data-menu="5">
+    <div class="card">
+      <div class="bar">
+        <div><h1>연락 진행</h1><p class="meta">12월 3주차 · 연락 추천 <span class="num" id="s5Pick"></span>명</p></div>
+        <div class="tools"><button class="btn" id="homeBtn">처음으로</button><button class="btn primary" id="csvBtn">연락 목록 내려받기</button></div>
+      </div>
+      <div class="board" id="board"></div>
+    </div>
+  </section>
+
+</div>
+<div id="toast" role="status"></div>
+<button class="btn" id="reset" title="데모 초기화 (숫자 키 0)">초기화</button>
+
+<script>
+// 설정: 이름, 판정 규칙. 값은 발표/원본.md 와 같아야 한다
+const CONFIG = {
+  appName: "재구매 레이더",
+  today: "2026-12-18",
+  branch: "전주전시장",
+  storageKey: "rebuy-radar",
+  rules: { age: 4, warranty: 90, finance: 120, service: 150 },   // 년, 일, 일, 만 원
+  holdConsultDays: 30,
+  ai: { model: "claude-opus-5-5", effort: "low" },
+  stages: ["연락 전", "연락함", "예약 완료", "방문 완료"],
+  avatars: { "박지훈": "av1", "최유나": "av2", "정민석": "av3" },
+};
+// 데모 데이터: 전부 지어낸 것(데이터/make_demo.py). 실제 고객 아님
+const DEMO_DATA = /*DEMO_DATA*/[{"id": "C-1001", "name": "이*수", "model": "520i", "delivered": "2021-11-12", "warrantyEnd": "2027-01-28", "financeEnd": "2027-03-26", "service12m": 1820000, "lastVisit": "2026-05-15", "consent": "Y", "lastConsult": "", "sc": "박지훈"}, {"id": "C-1002", "name": "오*하", "model": "X4 xDrive20i", "delivered": "2024-03-01", "warrantyEnd": "2027-02-11", "financeEnd": "2027-03-29", "service12m": 1710000, "lastVisit": "2026-08-18", "consent": "Y", "lastConsult": "", "sc": "최유나"}, {"id": "C-1003", "name": "박*민", "model": "X4 xDrive20i", "delivered": "2025-01-24", "warrantyEnd": "2029-01-06", "financeEnd": "2027-04-12", "service12m": 380000, "lastVisit": "2026-11-05", "consent": "Y", "lastConsult": "", "sc": "최유나"}, {"id": "C-1004", "name": "황*우", "model": "520i", "delivered": "2023-10-07", "warrantyEnd": "2027-10-14", "financeEnd": "", "service12m": 620000, "lastVisit": "2026-04-21", "consent": "Y", "lastConsult": "", "sc": "최유나"}, {"id": "C-1005", "name": "오*연", "model": "320i", "delivered": "2020-12-18", "warrantyEnd": "2025-01-17", "financeEnd": "", "service12m": 1120000, "lastVisit": "2026-04-03", "consent": "Y", "lastConsult": "", "sc": "정민석"}, {"id": "C-1006", "name": "박*서", "model": "530e", "delivered": "2023-10-07", "warrantyEnd": "2027-01-07", "financeEnd": "2027-03-08", "service12m": 990000, "lastVisit": "2026-10-14", "consent": "Y", "lastConsult": "2026-11-27", "sc": "최유나"}, {"id": "C-1007", "name": "서*경", "model": "520i", "delivered": "2025-12-18", "warrantyEnd": "2030-04-19", "financeEnd": "2028-11-30", "service12m": 1150000, "lastVisit": "2026-05-08", "consent": "Y", "lastConsult": "", "sc": "최유나"}, {"id": "C-1008", "name": "강*태", "model": "X3 xDrive20i", "delivered": "2026-03-01", "warrantyEnd": "2031-01-12", "financeEnd": "", "service12m": 740000, "lastVisit": "2026-06-28", "consent": "Y", "lastConsult": "", "sc": "박지훈"}, {"id": "C-1009", "name": "송*지", "model": "X3 xDrive20i", "delivered": "2026-06-19", "warrantyEnd": "2029-03-01", "financeEnd": "", "service12m": 840000, "lastVisit": "2026-06-20", "consent": "Y", "lastConsult": "", "sc": "최유나"}, {"id": "C-1010", "name": "정*은", "model": "X3 xDrive20i", "delivered": "2024-03-01", "warrantyEnd": "2028-07-17", "financeEnd": "2028-09-30", "service12m": 810000, "lastVisit": "2026-07-13", "consent": "Y", "lastConsult": "", "sc": "최유나"}, {"id": "C-1011", "name": "임*연", "model": "520i", "delivered": "2024-07-25", "warrantyEnd": "2030-01-20", "financeEnd": "2028-02-13", "service12m": 670000, "lastVisit": "2026-02-22", "consent": "Y", "lastConsult": "", "sc": "박지훈"}, {"id": "C-1012", "name": "김*지", "model": "X1 sDrive20i", "delivered": "2020-05-13", "warrantyEnd": "2024-10-09", "financeEnd": "", "service12m": 1750000, "lastVisit": "2026-05-01", "consent": "N", "lastConsult": "", "sc": "최유나"}, {"id": "C-1013", "name": "장*수", "model": "i4 eDrive40", "delivered": "2025-08-31", "warrantyEnd": "2028-06-10", "financeEnd": "", "service12m": 580000, "lastVisit": "2026-03-24", "consent": "Y", "lastConsult": "", "sc": "박지훈"}, {"id": "C-1014", "name": "이*진", "model": "X3 xDrive20i", "delivered": "2025-03-01", "warrantyEnd": "2028-04-07", "financeEnd": "2029-03-10", "service12m": 1040000, "lastVisit": "2026-05-31", "consent": "Y", "lastConsult": "", "sc": "정민석"}, {"id": "C-1015", "name": "이*은", "model": "530e", "delivered": "2023-08-31", "warrantyEnd": "2027-02-26", "financeEnd": "", "service12m": 640000, "lastVisit": "2026-03-03", "consent": "Y", "lastConsult": "", "sc": "박지훈"}, {"id": "C-1016", "name": "임*윤", "model": "i4 eDrive40", "delivered": "2025-04-07", "warrantyEnd": "2030-03-27", "financeEnd": "", "service12m": 960000, "lastVisit": "2026-11-14", "consent": "Y", "lastConsult": "", "sc": "최유나"}, {"id": "C-1017", "name": "권*서", "model": "X4 xDrive20i", "delivered": "2024-05-13", "warrantyEnd": "2027-03-16", "financeEnd": "", "service12m": 260000, "lastVisit": "2026-03-13", "consent": "Y", "lastConsult": "", "sc": "박지훈"}, {"id": "C-1018", "name": "황*지", "model": "X3 xDrive20i", "delivered": "2022-07-25", "warrantyEnd": "2026-06-01", "financeEnd": "", "service12m": 890000, "lastVisit": "2026-11-24", "consent": "Y", "lastConsult": "", "sc": "박지훈"}, {"id": "C-1019", "name": "임*태", "model": "iX3", "delivered": "2023-01-24", "warrantyEnd": "2027-10-14", "financeEnd": "", "service12m": 630000, "lastVisit": "2026-04-19", "consent": "Y", "lastConsult": "", "sc": "박지훈"}, {"id": "C-1020", "name": "임*경", "model": "530e", "delivered": "2026-01-24", "warrantyEnd": "2030-12-02", "financeEnd": "", "service12m": 720000, "lastVisit": "2026-06-16", "consent": "Y", "lastConsult": "", "sc": "박지훈"}, {"id": "C-1021", "name": "안*현", "model": "320i", "delivered": "2021-10-06", "warrantyEnd": "2025-11-13", "financeEnd": "", "service12m": 760000, "lastVisit": "2026-05-07", "consent": "Y", "lastConsult": "", "sc": "박지훈"}, {"id": "C-1022", "name": "홍*현", "model": "530e", "delivered": "2023-11-12", "warrantyEnd": "2028-01-22", "financeEnd": "2027-01-27", "service12m": 720000, "lastVisit": "2026-07-18", "consent": "Y", "lastConsult": "", "sc": "정민석"}, {"id": "C-1023", "name": "서*진", "model": "X1 sDrive20i", "delivered": "2024-11-11", "warrantyEnd": "2027-07-28", "financeEnd": "", "service12m": 520000, "lastVisit": "2026-06-18", "consent": "Y", "lastConsult": "", "sc": "최유나"}, {"id": "C-1024", "name": "최*지", "model": "iX3", "delivered": "2021-03-01", "warrantyEnd": "2025-04-27", "financeEnd": "2027-02-06", "service12m": 1900000, "lastVisit": "2026-08-27", "consent": "N", "lastConsult": "", "sc": "최유나"}, {"id": "C-1025", "name": "최*태", "model": "520i", "delivered": "2026-04-07", "warrantyEnd": "2028-05-13", "financeEnd": "", "service12m": 1130000, "lastVisit": "2026-04-10", "consent": "Y", "lastConsult": "", "sc": "정민석"}, {"id": "C-1026", "name": "한*영", "model": "X5 xDrive40i", "delivered": "2022-08-31", "warrantyEnd": "2027-01-17", "financeEnd": "", "service12m": 1200000, "lastVisit": "2026-05-06", "consent": "Y", "lastConsult": "2026-12-09", "sc": "정민석"}, {"id": "C-1027", "name": "정*서", "model": "i4 eDrive40", "delivered": "2022-01-24", "warrantyEnd": "2026-12-30", "financeEnd": "", "service12m": 1050000, "lastVisit": "2026-05-05", "consent": "Y", "lastConsult": "", "sc": "정민석"}, {"id": "C-1028", "name": "한*우", "model": "iX3", "delivered": "2024-11-11", "warrantyEnd": "2028-08-09", "financeEnd": "2027-01-17", "service12m": 400000, "lastVisit": "2026-06-06", "consent": "Y", "lastConsult": "", "sc": "박지훈"}, {"id": "C-1029", "name": "권*민", "model": "X4 xDrive20i", "delivered": "2025-06-19", "warrantyEnd": "2029-06-05", "financeEnd": "", "service12m": 2300000, "lastVisit": "2026-03-08", "consent": "Y", "lastConsult": "", "sc": "최유나"}, {"id": "C-1030", "name": "김*혜", "model": "X5 xDrive40i", "delivered": "2024-05-13", "warrantyEnd": "2027-11-25", "financeEnd": "", "service12m": 1100000, "lastVisit": "2026-03-27", "consent": "Y", "lastConsult": "", "sc": "박지훈"}, {"id": "C-1031", "name": "류*민", "model": "530e", "delivered": "2023-05-14", "warrantyEnd": "2027-10-14", "financeEnd": "2027-03-23", "service12m": 310000, "lastVisit": "2026-04-15", "consent": "Y", "lastConsult": "", "sc": "정민석"}, {"id": "C-1032", "name": "서*성", "model": "i4 eDrive40", "delivered": "2022-10-06", "warrantyEnd": "2027-03-13", "financeEnd": "2027-04-09", "service12m": 480000, "lastVisit": "2026-08-18", "consent": "Y", "lastConsult": "", "sc": "정민석"}, {"id": "C-1033", "name": "임*도", "model": "X3 xDrive20i", "delivered": "2023-07-26", "warrantyEnd": "2027-01-14", "financeEnd": "2027-02-22", "service12m": 920000, "lastVisit": "2026-04-05", "consent": "Y", "lastConsult": "", "sc": "정민석"}, {"id": "C-1034", "name": "임*현", "model": "X1 sDrive20i", "delivered": "2023-06-19", "warrantyEnd": "2027-10-14", "financeEnd": "", "service12m": 490000, "lastVisit": "2026-10-09", "consent": "Y", "lastConsult": "", "sc": "박지훈"}, {"id": "C-1035", "name": "장*서", "model": "iX3", "delivered": "2024-04-06", "warrantyEnd": "2030-08-15", "financeEnd": "", "service12m": 830000, "lastVisit": "2026-07-02", "consent": "Y", "lastConsult": "", "sc": "정민석"}, {"id": "C-1036", "name": "류*민", "model": "X3 xDrive20i", "delivered": "2023-03-02", "warrantyEnd": "2028-01-22", "financeEnd": "", "service12m": 1580000, "lastVisit": "2026-03-13", "consent": "Y", "lastConsult": "", "sc": "정민석"}, {"id": "C-1037", "name": "김*연", "model": "X3 xDrive20i", "delivered": "2022-05-13", "warrantyEnd": "2027-02-19", "financeEnd": "", "service12m": 1640000, "lastVisit": "2026-07-09", "consent": "Y", "lastConsult": "", "sc": "박지훈"}, {"id": "C-1038", "name": "김*수", "model": "X3 xDrive20i", "delivered": "2021-06-19", "warrantyEnd": "2026-02-21", "financeEnd": "2027-01-23", "service12m": 1530000, "lastVisit": "2026-06-29", "consent": "Y", "lastConsult": "", "sc": "박지훈"}, {"id": "C-1039", "name": "한*영", "model": "530e", "delivered": "2019-12-19", "warrantyEnd": "2024-07-01", "financeEnd": "", "service12m": 2740000, "lastVisit": "2026-03-03", "consent": "Y", "lastConsult": "", "sc": "정민석"}, {"id": "C-1040", "name": "임*태", "model": "iX3", "delivered": "2020-10-06", "warrantyEnd": "2025-08-05", "financeEnd": "2027-03-02", "service12m": 2110000, "lastVisit": "2026-09-12", "consent": "Y", "lastConsult": "", "sc": "최유나"}];
+
+// 주인공 고객 문자: 시연 전에 Claude로 미리 만든 것(화면에 '미리 생성' 표시)
+const PRE_AI = {
+  "C-1001": "안녕하세요 고객님, 내쇼날모터스 전주전시장 박지훈입니다. 타고 계신 520i 보증이 1월 28일에 끝나서 연락드렸습니다. 만료 전에 점검 한번 받아 두시면 좋을 것 같은데, 3월에 할부 만기도 있으시니 오실 때 같이 상의드려도 될까요?",
+};
+
+const SYSTEM_PROMPT = [
+  "역할: BMW 공식 딜러 전시장의 SC(세일즈 컨설턴트)가 보유 고객에게 보낼 문자 초안을 쓴다. SC가 읽고 고쳐서 직접 보낸다.",
+  "알고 있는 것: 연락 이유는 '사유' 항목뿐이다. 사유에 없는 혜택, 가격, 할인, 재고, 일정은 모른다.",
+  "말투: 실제 SC가 보내는 문자처럼 존댓말(습니다체)로 2~3문장. 꾸밈말, 이모지, 느낌표를 쓰지 않는다.",
+  "형식: 첫 문장은 '안녕하세요 고객님, 내쇼날모터스 {지점} {SC}입니다.' 본문만 출력한다.",
+  "금지: 가격·할인·금리·보상 금액을 말하거나 약속하지 않는다. 차량 결함을 단정하지 않는다. 다른 브랜드를 말하지 않는다.",
+  "넘김: 사유만으로 연락할 이유가 분명하지 않으면 문자 대신 '[SC 확인 필요] '로 시작하는 한 줄 메모를 쓴다.",
+].join("\n");
+
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(CONFIG.storageKey)); } catch (e) { return null; } },
+  set(v) { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(v)); } catch (e) { /* 저장이 막힌 환경이면 메모리만 쓴다 */ } },
+  clear() { try { localStorage.removeItem(CONFIG.storageKey); } catch (e) {} },
+};
+const fresh = () => ({ scene: 1, filter: "pick", q: "", sort: null, rules: { ...CONFIG.rules }, current: "C-1001", saved: {}, drafts: {}, stage: {} });
+let state = fresh();
+let apiKey = "";
+const persist = () => store.set({ rules: state.rules, saved: state.saved, stage: state.stage });
+
+const DAY = 86400000;
+const T0 = new Date(CONFIG.today + "T00:00:00");
+const days = s => Math.round((new Date(s + "T00:00:00") - T0) / DAY);
+const won = n => n.toLocaleString("ko-KR") + "원";
+const md = s => { const [, m, d] = s.split("-"); return `${+m}월 ${+d}일`; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const LABEL = { pick: "연락 추천", check: "확인 필요", hold: "보류", none: "대상 아님" };
+const ORDER = { pick: 0, check: 1, hold: 2, none: 3 };
+const owner = sc => `<span class="owner"><span class="av ${CONFIG.avatars[sc] || "av1"}">${esc(sc[0])}</span>${esc(sc)}</span>`;
+
+// 판정: 신호를 세고 원본 값을 인용한 근거를 만든다
+function judge(c, r = state.rules) {
+  const sig = [];
+  const ageY = (T0 - new Date(c.delivered + "T00:00:00")) / DAY / 365.25;
+  if (ageY >= r.age) sig.push({ k: "age", t: `출고 ${c.delivered} → 차령 <b>${ageY.toFixed(1)}년</b>` });
+  const w = days(c.warrantyEnd);
+  if (w >= 0 && w <= r.warranty) sig.push({ k: "war", t: `보증 만료 ${c.warrantyEnd} → <b>${w}일 남음</b>` });
+  if (c.financeEnd) { const f = days(c.financeEnd); if (f >= 0 && f <= r.finance) sig.push({ k: "fin", t: `할부·리스 만기 ${c.financeEnd} → <b>${f}일 남음</b>` }); }
+  if (c.service12m >= r.service * 10000) sig.push({ k: "svc", t: `최근 1년 정비비 <b>${won(c.service12m)}</b>` });
+  let verdict, hold = "";
+  if (!sig.length) verdict = "none";
+  else if (c.consent === "N") { verdict = "hold"; hold = "연락 동의 없음 → 동의 먼저 확인"; }
+  else if (c.lastConsult && -days(c.lastConsult) <= CONFIG.holdConsultDays) { verdict = "hold"; hold = `최근 상담 ${c.lastConsult} → 진행 중인지 확인`; }
+  else verdict = sig.length >= 2 ? "pick" : "check";
+  return { verdict, sig, hold, ageY };
+}
+const judgedAll = r => DEMO_DATA.map(c => ({ c, j: judge(c, r) }));
+function counts(r) { const n = { pick: 0, check: 0, hold: 0, none: 0 }; judgedAll(r).forEach(x => n[x.j.verdict]++); return n; }
+const picks = () => judgedAll(state.rules).filter(x => x.j.verdict === "pick");
+const plain = t => t.replace(/<\/?b>/g, "");
+function nextTask(j) {
+  if (j.verdict === "hold") return j.hold.startsWith("연락 동의") ? "연락 동의 확인" : "기존 상담 확인";
+  const has = k => j.sig.some(s => s.k === k);
+  if (has("war")) return "보증 만료 전 점검 안내";
+  if (has("fin")) return "만기 전 선택지 안내";
+  if (has("age")) return "차량 상태 확인";
+  if (has("svc")) return "정비 만족도 확인";
+  return "—";
+}
+
+// 규칙으로 만드는 기본 문자(AI 아님)
+function baseDraft(c, j) {
+  const has = k => j.sig.some(s => s.k === k);
+  const hi = `안녕하세요 고객님, 내쇼날모터스 ${CONFIG.branch} ${c.sc}입니다.`;
+  let body;
+  if (has("war")) body = `타고 계신 ${c.model} 보증이 ${md(c.warrantyEnd)}에 끝나서 연락드렸습니다. 만료 전에 점검 한번 받아 두시면 좋을 것 같은데, 편하신 날짜 알려 주시면 예약 잡아 드리겠습니다.`;
+  else if (has("fin")) body = `${md(c.financeEnd).split(" ")[0]}에 ${c.model} 할부·리스 만기가 있으셔서 연락드렸습니다. 연장, 인수, 대차 중 어떤 쪽이 나으실지 미리 한번 같이 보시면 좋겠습니다.`;
+  else if (has("age")) body = `${c.model} 출고하신 지 ${Math.floor(j.ageY)}년이 넘어서 차 상태 한번 여쭤보려고 연락드렸습니다. 점검이 필요하시면 예약 도와드리겠습니다.`;
+  else body = `최근 정비로 몇 번 들러 주셔서 연락드렸습니다. 불편하신 점은 없으셨는지 여쭤보고 싶습니다.`;
+  if (has("war") && has("fin")) body += ` ${md(c.financeEnd).split(" ")[0]}에 할부·리스 만기도 있으시니 오실 때 같이 상의드려도 됩니다.`;
+  return hi + " " + body;
+}
+function draftFor(c, j) {
+  if (state.saved[c.id]) return { text: state.saved[c.id], tag: "저장됨", ai: false };
+  if (state.drafts[c.id]) return { text: state.drafts[c.id], tag: "AI 초안", ai: true };
+  if (PRE_AI[c.id]) return { text: PRE_AI[c.id], tag: "AI 초안 · 미리 생성", ai: true };
+  return { text: baseDraft(c, j), tag: "기본 문구", ai: false };
+}
+const stageOf = id => state.stage[id] || CONFIG.stages[0];
+const bytes = s => [...s].reduce((n, ch) => n + (ch.charCodeAt(0) > 127 ? 2 : 1), 0);   // 문자 요금 기준(한글 2바이트)
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.display = "none"; }, 2200);
+}
+function showScene(n) {
+  const all = [...document.querySelectorAll("[data-scene]")]; n = Math.max(1, Math.min(n, all.length));
+  let menu = "1";
+  all.forEach(s => { const on = Number(s.dataset.scene) === n; s.classList.toggle("on", on); if (on) menu = s.dataset.menu; });
+  document.querySelectorAll(".tabs button").forEach(b => b.toggleAttribute("aria-current", false));
+  const cur = document.querySelector(`.tabs button[data-go="${menu}"]`); if (cur) cur.setAttribute("aria-current", "page");
+  state.scene = n; render(); persist();
+}
+function setStage(id, s) { state.stage[id] = s; render(); persist(); toast(`연락 단계를 '${s}'(으)로 바꿨습니다`); }
+
+function render() {
+  const n = counts(state.rules), base = counts(CONFIG.rules);
+  document.getElementById("mTotal").textContent = DEMO_DATA.length;
+  document.getElementById("mPick").textContent = n.pick;
+  // 장면 1
+  document.getElementById("s1Total").textContent = DEMO_DATA.length;
+  const q = state.q.trim().toLowerCase();
+  let raw = DEMO_DATA.filter(c => !q || (c.name + " " + c.model + " " + c.sc + " " + c.id).toLowerCase().includes(q));
+  if (state.sort) { const { key, dir } = state.sort; raw = [...raw].sort((a, b) => ((a[key] || "") > (b[key] || "") ? 1 : (a[key] || "") < (b[key] || "") ? -1 : 0) * dir); }
+  document.querySelectorAll("th.sort").forEach(th => th.setAttribute("aria-sort", state.sort && state.sort.key === th.dataset.sort ? (state.sort.dir > 0 ? "ascending" : "descending") : "none"));
+  document.getElementById("rawRows").innerHTML = raw.length ? raw.map(c => `<tr>
+    <td class="nowrap">${esc(c.name)}<span class="idline">${c.id}</span></td><td class="nowrap">${esc(c.model)}</td><td class="num nowrap">${c.delivered}</td>
+    <td class="num nowrap">${c.warrantyEnd}</td><td class="num nowrap">${c.financeEnd || "현금 구매"}</td><td class="r">${won(c.service12m)}</td>
+    <td>${c.consent === "Y" ? "동의" : "미동의"}</td><td>${owner(c.sc)}</td></tr>`).join("")
+    : `<tr><td colspan="8" class="empty">'${esc(state.q)}'에 맞는 고객이 없습니다. 검색어를 지우면 전체가 보입니다.</td></tr>`;
+  document.getElementById("s1Foot").textContent = `${DEMO_DATA.length}명 중 ${raw.length}명 표시`;
+  // 장면 2
+  document.getElementById("s2Pick").textContent = n.pick;
+  document.getElementById("s2Total").textContent = DEMO_DATA.length;
+  document.getElementById("s2Day").textContent = CONFIG.today;
+  document.querySelectorAll("[data-filter]").forEach(b => {
+    const f = b.dataset.filter;
+    b.textContent = f === "all" ? `전체 ${DEMO_DATA.length}` : `${LABEL[f]} ${n[f]}`;
+    b.setAttribute("aria-pressed", String(state.filter === f));
+  });
+  const rows = judgedAll(state.rules).filter(x => state.filter === "all" || x.j.verdict === state.filter)
+    .sort((a, b) => ORDER[a.j.verdict] - ORDER[b.j.verdict] || b.j.sig.length - a.j.sig.length);
+  document.getElementById("judgedRows").innerHTML = rows.length ? rows.map(({ c, j }) => `<tr${j.verdict === "none" ? "" : ` class="click" data-cust="${c.id}" tabindex="0"`}>
+    <td><span class="badge ${j.verdict}">${LABEL[j.verdict]}</span></td>
+    <td class="nowrap">${j.verdict === "none" ? esc(c.name) : `<button class="link" data-cust="${c.id}">${esc(c.name)}</button>`}<span class="idline">${c.id}</span></td>
+    <td class="nowrap">${esc(c.model)}</td>
+    <td class="why">${j.sig.map(s => s.t).join("<br>") || "해당 신호 없음"}${j.hold ? `<br><b>${esc(j.hold)}</b>` : ""}</td>
+    <td class="next nowrap">${nextTask(j)}</td><td>${owner(c.sc)}</td></tr>`).join("")
+    : `<tr><td colspan="6" class="empty">이 판정에 해당하는 고객이 없습니다. 다른 보기를 고르세요.</td></tr>`;
+  // 장면 3
+  const c = DEMO_DATA.find(x => x.id === state.current) || DEMO_DATA[0];
+  if (c) {
+    const j = judge(c);
+    document.getElementById("c3Crumb").textContent = c.name;
+    document.getElementById("c3Title").textContent = `${c.name} · ${c.model}`;
+    document.getElementById("c3Id").textContent = `${c.id} · 담당 ${c.sc} SC · 연락 동의 ${c.consent === "Y" ? "예" : "아니오"}`;
+    const bd = document.getElementById("c3Badge"); bd.className = "badge " + j.verdict; bd.textContent = LABEL[j.verdict];
+    const st = CONFIG.stages.indexOf(stageOf(c.id));
+    document.getElementById("c3Path").innerHTML = CONFIG.stages.map((s, i) => `<button data-stage="${s}"${i === st ? ' aria-current="step"' : ""}${i < st ? ' class="done"' : ""}>${s}</button>`).join("");
+    const wd = days(c.warrantyEnd), fd = c.financeEnd ? days(c.financeEnd) : null;
+    document.getElementById("c3Hl").innerHTML = [
+      ["차령", `${j.ageY.toFixed(1)}년`, j.sig.some(s => s.k === "age")],
+      ["보증 만료까지", wd >= 0 ? `${wd}일` : "지남", j.sig.some(s => s.k === "war")],
+      ["할부·리스 만기까지", fd === null ? "현금 구매" : fd >= 0 ? `${fd}일` : "지남", j.sig.some(s => s.k === "fin")],
+      ["최근 1년 정비비", won(c.service12m), j.sig.some(s => s.k === "svc")],
+    ].map(([a, b, u]) => `<div><span>${a}</span><b${u ? ' class="urgent"' : ""}>${b}</b></div>`).join("");
+    const ev = [[c.delivered, "출고", c.model], [c.lastVisit, "최근 방문", "서비스센터"], [CONFIG.today, "오늘", "연락 대상 판정"],
+      [c.warrantyEnd, "보증 만료", wd >= 0 ? `${wd}일 남음` : ""], ...(c.lastConsult ? [[c.lastConsult, "상담", "전시장"]] : []), ...(c.financeEnd ? [[c.financeEnd, "할부·리스 만기", fd >= 0 ? `${fd}일 남음` : ""]] : [])]
+      .sort((a, b) => a[0] < b[0] ? 1 : -1);
+    document.getElementById("c3Tl").innerHTML = ev.map(([d, t, s]) => `<li class="${d > CONFIG.today ? "future" : d === CONFIG.today ? "today" : ""}"><b>${t}</b> <span class="sub">${esc(s)}</span><span class="d">${d}</span></li>`).join("");
+    document.getElementById("c3Facts").innerHTML = "";
+    const d = draftFor(c, j), ta = document.getElementById("draft");
+    if (ta.dataset.for !== c.id || ta.dataset.tag !== d.tag) { ta.value = d.text; ta.dataset.for = c.id; ta.dataset.tag = d.tag; }
+    const tg = document.getElementById("draftTag"); tg.textContent = d.tag; tg.className = "tag" + (d.ai ? " ai" : "");
+    updateLen();
+  }
+  // 장면 4
+  const R = state.rules, per = k => DEMO_DATA.filter(x => judge(x, R).sig.some(s => s.k === k)).length;
+  const ruleDef = [["age", "age", "차령", "년 이상"], ["war", "warranty", "보증 만료까지", "일 이내"], ["fin", "finance", "할부·리스 만기까지", "일 이내"], ["svc", "service", "최근 1년 정비비", "만 원 이상"]];
+  const tb = document.getElementById("ruleRows");
+  if (!tb.children.length) tb.innerHTML = ruleDef.map(([k, key, a, u]) => `<tr><td>${a}</td><td><input class="input" type="number" min="0" step="1" data-rule="${key}" aria-label="${a} 기준"><span class="unit">${u}</span></td><td class="r"><span data-per="${k}"></span>명</td></tr>`).join("");
+  tb.querySelectorAll("input[data-rule]").forEach(i => { if (document.activeElement !== i) i.value = R[i.dataset.rule]; });
+  tb.querySelectorAll("[data-per]").forEach(s => s.textContent = per(s.dataset.per));
+  document.getElementById("s4Was").textContent = base.pick + "명";
+  document.getElementById("s4Now").textContent = n.pick;
+  // 장면 5
+  const P = picks();
+  document.getElementById("s5Pick").textContent = P.length;
+  document.getElementById("board").innerHTML = CONFIG.stages.map(s => {
+    const items = P.filter(x => stageOf(x.c.id) === s);
+    return `<div class="lane"><h3><span>${s}</span><span class="num">${items.length}</span></h3><div class="items">${items.length ? items.map(({ c, j }) => `<div class="item">
+      <div class="nm"><button class="link" data-cust="${c.id}">${esc(c.name)} · ${esc(c.model)}</button></div>
+      <p class="rs">${nextTask(j)}${state.saved[c.id] ? " · 문자 저장됨" : ""}</p>
+      <div class="ft">${owner(c.sc)}<select class="input" data-move="${c.id}" aria-label="${esc(c.name)} 연락 단계">${CONFIG.stages.map(o => `<option${o === s ? " selected" : ""}>${o}</option>`).join("")}</select></div></div>`).join("")
+      : `<p class="lane-empty">없음</p>`}</div></div>`;
+  }).join("");
+}
+function updateLen() {
+  const v = document.getElementById("draft").value, b = bytes(v);
+  document.getElementById("draftLen").textContent = `${v.length}자 · ${b}바이트 · ${b > 90 ? "장문(LMS)" : "단문(SMS)"}`;
+}
+
+// AI 문구 다시 쓰기: 키가 있을 때만 브라우저에서 Messages API 호출
+async function rewrite() {
+  const c = DEMO_DATA.find(x => x.id === state.current); if (!c) return;
+  if (!apiKey) { toast("AI 연결 설정에서 API 키를 넣으면 새로 씁니다"); openKey(true); document.getElementById("apiKey").focus(); return; }
+  const j = judge(c), btn = document.getElementById("aiBtn");
+  btn.disabled = true; btn.textContent = "쓰는 중…";
+  const facts = { 지점: CONFIG.branch, SC: c.sc, 차종: c.model, 출고일: c.delivered, 오늘: CONFIG.today, 사유: j.sig.map(s => plain(s.t)), 보류사유: j.hold || "없음" };
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true",
+        "anthropic-beta": "server-side-fallback-2026-07-01", "content-type": "application/json" },
+      body: JSON.stringify({ model: CONFIG.ai.model, max_tokens: 1024, output_config: { effort: CONFIG.ai.effort }, fallbacks: "default",
+        system: SYSTEM_PROMPT, messages: [{ role: "user", content: "고객 정보(JSON):\n" + JSON.stringify(facts, null, 1) }] }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error((data.error && data.error.message) || ("HTTP " + res.status));
+    if (data.stop_reason === "refusal") throw new Error("AI가 이 요청에 답하지 않았습니다. 기본 문구를 고쳐 쓰세요.");
+    const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("").trim();
+    if (!text) throw new Error("빈 응답을 받았습니다");
+    state.drafts[c.id] = text; delete state.saved[c.id];
+    toast("새 초안을 썼습니다. 읽고 고친 뒤 저장하세요");
+  } catch (e) {
+    toast("초안을 받지 못했습니다: " + e.message + " · 키를 확인하고 다시 누르세요");
+  } finally { btn.disabled = false; btn.textContent = "문구 다시 쓰기"; render(); }
+}
+function openKey(open) {
+  document.getElementById("keyBox").hidden = !open;
+  document.getElementById("keyToggle").setAttribute("aria-expanded", String(open));
+}
+
+function downloadCsv() {
+  const P = picks(), q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const lines = [["고객번호", "고객", "차종", "담당 SC", "추천 사유", "연락 단계", "보낼 문자"].map(q).join(",")]
+    .concat(P.map(({ c, j }) => [c.id, c.name, c.model, c.sc, j.sig.map(s => plain(s.t)).join(" / "), stageOf(c.id), draftFor(c, j).text].map(q).join(",")));
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `재구매레이더_연락목록_${CONFIG.today}.csv`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(`${P.length}명 연락 목록을 내려받았습니다`);
+}
+function resetDemo() { store.clear(); state = fresh(); apiKey = ""; document.getElementById("draft").dataset.for = ""; document.getElementById("q").value = ""; openKey(false); showScene(1); toast("데모를 처음 상태로 되돌렸습니다"); }
+
+document.getElementById("appName").textContent = CONFIG.appName;
+document.getElementById("today").textContent = CONFIG.today;
+document.title = CONFIG.appName;
+document.addEventListener("click", e => {
+  if (e.target.closest("select")) return;
+  const go = e.target.closest("[data-go]"); if (go) { showScene(Number(go.dataset.go)); return; }
+  const cu = e.target.closest("[data-cust]"); if (cu) { state.current = cu.dataset.cust; showScene(3); return; }
+  const fi = e.target.closest("[data-filter]"); if (fi) { state.filter = fi.dataset.filter; render(); return; }
+  const sg = e.target.closest("[data-stage]"); if (sg) { setStage(state.current, sg.dataset.stage); return; }
+  const so = e.target.closest("th.sort"); if (so) { const k = so.dataset.sort; state.sort = state.sort && state.sort.key === k ? { key: k, dir: -state.sort.dir } : { key: k, dir: 1 }; render(); }
+});
+document.getElementById("judgedRows").addEventListener("keydown", e => { const r = e.target.closest("tr[data-cust]"); if (r && e.key === "Enter") { state.current = r.dataset.cust; showScene(3); } });
+document.addEventListener("change", e => { const m = e.target.closest("[data-move]"); if (m) setStage(m.dataset.move, m.value); });
+document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; if (state.scene !== 1) showScene(1); else render(); });
+document.getElementById("draft").addEventListener("input", updateLen);
+document.getElementById("runBtn").addEventListener("click", () => { state.filter = "pick"; showScene(2); toast(`${DEMO_DATA.length}명 중 ${counts(state.rules).pick}명을 골랐습니다`); });
+document.getElementById("nextCust").addEventListener("click", () => {
+  const ids = picks().map(x => x.c.id);
+  if (!ids.length) { toast("연락 추천 고객이 없습니다"); return; }
+  state.current = ids[(ids.indexOf(state.current) + 1) % ids.length]; render();
+});
+document.getElementById("aiBtn").addEventListener("click", rewrite);
+document.getElementById("saveBtn").addEventListener("click", () => {
+  const ta = document.getElementById("draft"), v = ta.value.trim();
+  if (!v) { toast("문자가 비어 있습니다. 한 줄 이상 쓰세요"); ta.focus(); return; }
+  state.saved[state.current] = v; ta.dataset.tag = ""; render(); persist(); toast("문구를 저장했습니다");
+});
+document.getElementById("keyToggle").addEventListener("click", () => openKey(document.getElementById("keyBox").hidden));
+document.getElementById("keyBtn").addEventListener("click", () => {
+  const v = document.getElementById("apiKey").value.trim();
+  if (!/^sk-ant-/.test(v)) { toast("키는 sk-ant-로 시작합니다. 다시 확인하세요"); return; }
+  apiKey = v; toast("키를 적용했습니다. '문구 다시 쓰기'를 누르세요");
+});
+document.getElementById("ruleRows").addEventListener("input", e => {
+  const i = e.target.closest("input[data-rule]"); if (!i) return;
+  const v = Number(i.value); if (i.value === "" || !isFinite(v) || v < 0) return;   // 빈칸·음수는 무시하고 이전 값 유지
+  state.rules[i.dataset.rule] = v; render(); persist();
+});
+document.getElementById("ruleRows").addEventListener("change", e => { if (e.target.matches("input[data-rule]")) e.target.value = state.rules[e.target.dataset.rule]; });
+document.getElementById("ruleReset").addEventListener("click", () => { state.rules = { ...CONFIG.rules }; render(); persist(); toast("기본 기준으로 되돌렸습니다"); });
+document.getElementById("csvBtn").addEventListener("click", downloadCsv);
+document.getElementById("homeBtn").addEventListener("click", resetDemo);
+document.getElementById("reset").addEventListener("click", resetDemo);
+// 리허설 장치: 숫자 키 1~5 장면 이동, 0 초기화. 입력칸에 커서가 있으면 무시
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input, textarea, select, [contenteditable]") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "0") resetDemo();
+  else if (/^[1-5]$/.test(e.key)) showScene(Number(e.key));
+});
+const qs = new URLSearchParams(location.search);
+const saved = store.get();
+if (saved && !qs.has("reset")) { state.rules = { ...CONFIG.rules, ...saved.rules }; state.saved = saved.saved || {}; state.stage = saved.stage || {}; }
+if (qs.has("reset")) resetDemo();
+showScene(Number(qs.get("scene")) || 1);
+</script>
+</body>
+</html>
