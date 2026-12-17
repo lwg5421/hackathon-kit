@@ -43,6 +43,7 @@ h1 { font-size: 22px; font-weight: 600; } h2 { font-size: 16px; font-weight: 600
 p { margin: 0; text-wrap: pretty; }
 .num { font-variant-numeric: tabular-nums; }
 .muted { color: var(--text-2); }
+.nw { white-space: nowrap; }
 
 /* 머리줄 */
 header.top { background: var(--bg-2); border-bottom: 1px solid var(--line); flex: none; }
@@ -443,7 +444,7 @@ function renderDetail(V) {
   const acts = !v ? "" : d ? `<button class="btn" id="btnUndo">되돌리기</button>` :
     (v.status !== "정상" ? `<button class="btn" id="btnOkay">정상으로 확정</button><button class="btn primary" id="btnFix">보완 요청으로 확정</button>` : `<button class="btn primary" id="btnOkay">정상으로 확정</button>`);
   let html = `<div class="detail"><div class="d-head"><div><h2>${app.id} · ${esc(app.customer)}</h2>
-    <p>${app.channel} · ${esc(app.car)} · ${app.branch} · SC ${esc(app.sc)} · 신청일 ${app.date} · 지원금 ${won(app.amount)}원</p></div><div class="row" style="flex-wrap:nowrap">${acts}</div></div>`;
+    <p>${app.channel} · 구매 ${esc(app.car)} · ${app.branch} · SC ${esc(app.sc)} · <span class="nw">신청일 ${app.date}</span> · <span class="nw">지원금 ${won(app.amount)}원</span></p></div><div class="row" style="flex-wrap:nowrap">${acts}</div></div>`;
   if (!v) { el.innerHTML = html + `<div class="empty">아직 검토 전이에요</div></div>`; return; }
   html += `<div class="d-state"><span><span class="lab">AI 제안</span><span class="badge ${CLS[v.status]}">${v.status}</span></span>
     <span><span class="lab">담당자 확정</span>${d ? `<span class="badge ${d.result === "정상" ? "ok" : "danger"}">${d.result === "정상" ? "정상" : "보완 요청"}</span> <span class="muted">${esc(d.by)} ${d.at}</span>` : `<span class="muted">아직 없음</span>`}</span></div>`;
@@ -452,7 +453,7 @@ function renderDetail(V) {
   if (v.status !== "정상") {
     const draft = state.drafts[app.id];
     html += `<h2>SC에게 보낼 문구 <span class="muted" style="font-weight:400;font-size:14px">${draft ? esc(draft.src) : ""}</span></h2>
-      <textarea id="draft" rows="3">${esc(draft ? draft.text : "")}</textarea>`;
+      <textarea id="draft" rows="4">${esc(draft ? draft.text : "")}</textarea>`;
   }
   if (v.status !== "정상") html += `<div class="row"><button class="btn" id="btnRedraft">${state.drafts[app.id] ? "AI로 다시 쓰기" : "AI로 문구 쓰기"}</button><button class="btn" id="btnCopy">문구 복사</button></div>`;
   html += `<table class="chk"><thead><tr><th>규칙</th><th>대조 결과</th></tr></thead><tbody>` +
