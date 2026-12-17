@@ -80,7 +80,7 @@ with sync_playwright() as p:
             m = page.evaluate(MEASURE)
             for k, label in (("overlap", "겹침"), ("overflow", "넘침"), ("offscreen", "화면 밖"), ("contrast", "대비 부족")):
                 for item in m[k][:5]: bad(f"장면 {s} @{w}: {label} {item}")
-        for e in errors: bad(f"@{w}: 콘솔 오류 {e}")
+        for e in dict.fromkeys(errors): bad(f"@{w}: 콘솔 오류 {e}")  # 같은 오류는 한 번만
         ctx.close()
     browser.close()
 
@@ -92,6 +92,16 @@ if hexes: bad("':root' 밖에 직접 적힌 색: " + ", ".join(hexes[:8]))
 for u in sorted(set(re.findall(r"https?://[^\s\"')]+", src))):
     if "api.anthropic.com" not in u: bad("외부 주소: " + u)
 if re.search(r"sk-ant-[A-Za-z0-9_-]{10,}", src): bad("API 키로 보이는 문자열이 있다")
+
+# 덱 검사: 최종제출의 PPTX 안에 채우지 않은 칸이나 금지 글자가 남았는지
+import zipfile
+for deck in sorted((ROOT / "최종제출").glob("*.pptx")) if (ROOT / "최종제출").exists() else []:
+    with zipfile.ZipFile(deck) as z:
+        for n in sorted(z.namelist()):
+            if not (n.startswith("ppt/slides/slide") and n.endswith(".xml")): continue
+            xml = z.read(n).decode("utf-8", "ignore")
+            for word in ("(채울 곳)", "TODO", "undefined", "NaN", "lorem"):
+                if word in xml: bad(f"{deck.name} {n.split('/')[-1]}: '{word}' 남음")
 
 print(f"\n문제 {len(problems)}개")
 sys.exit(1 if problems else 0)
