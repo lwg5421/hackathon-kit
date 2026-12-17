@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>(채울 곳) 앱 이름</title>
+<title>지원금 검토비서</title>
 <!-- 1) 오류 표시 장치: 본 코드와 떨어진 첫 script. 주소 뒤 ?debug 일 때만 보인다 -->
 <script>
 (function () {
@@ -21,140 +21,726 @@
 })();
 </script>
 <style>
-/* 2) 글꼴: 키트 assets/fonts 의 woff2 4개를 app/fonts/ 로 복사한다 */
 @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
 @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: block; }
-@font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
 @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-ExtraBold.woff2") format("woff2"); font-weight: 800; font-display: block; }
 
-/* 3) 토큰: 색과 둥글기는 여기서만 정한다. 설계.md 의 디자인 방향 값으로 바꾼다 */
+/* 토큰: 구글 업무 화면 기준(설계.md 7). 색과 둥글기는 여기서만 */
 :root {
-  /* 기본값 = 구글 업무 화면 느낌(지침/10_벤치마킹.md). 다른 대상을 골랐으면 그 기준값으로 바꾼다 */
-  /* 색은 회색 + 채도 낮은 강조색 하나. 상태색은 글자와 점에만 쓰고 바탕을 칠하지 않는다 */
   --bg: #FFFFFF; --bg-2: #F6F7F8; --surface: #FFFFFF; --text: #1E2228; --text-2: #5F6368; --line: #DADCE0;
-  --row-hover: #F1F3F4; --row-on: #EEF1F4;
+  --row-hover: #F1F3F4; --row-on: #EEF1F4; --row-flag: #F8F9FA;
   --primary: #2F4A6D; --primary-ink: #FFFFFF; --danger: #A8322D; --warn: #8A5A00; --ok: #2E6B45;
+  --scrim: rgba(30, 34, 40, .06);
   --r-s: 4px; --r-m: 4px; --r-l: 8px;
   --font: "Pretendard", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.55;
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.5;
   word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
+body { display: flex; flex-direction: column; overflow: hidden; }
 h1, h2, h3 { margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
-h1 { font-size: 22px; font-weight: 600; } h2 { font-size: 17px; font-weight: 600; }
+h1 { font-size: 22px; font-weight: 600; } h2 { font-size: 16px; font-weight: 600; }
+p { margin: 0; text-wrap: pretty; }
 .num { font-variant-numeric: tabular-nums; }
-.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px 64px; }
-header.top { background: var(--bg-2); border-bottom: 1px solid var(--line); margin-bottom: 24px; }
-.top-in { max-width: 1200px; margin: 0 auto; min-height: 64px; padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-header.top p { margin: 4px 0 0; color: var(--text-2); }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); padding: 24px; }
-.scene { display: none; } .scene.on { display: block; }
-.btn { font: inherit; font-weight: 600; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: var(--r-m);
-  height: 36px; padding: 0 16px; cursor: pointer; transition: background-color .15s, border-color .15s; }
+.muted { color: var(--text-2); }
+
+/* 머리줄 */
+header.top { background: var(--bg-2); border-bottom: 1px solid var(--line); flex: none; }
+.top-in { max-width: 1400px; margin: 0 auto; height: 64px; padding: 0 24px; display: flex; align-items: center; gap: 16px; }
+.brand { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.brand p { color: var(--text-2); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-in .grow { flex: 1; }
+.conn { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text-2); white-space: nowrap; }
+.conn::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--text-2); }
+.conn.live { color: var(--ok); } .conn.live::before { background: var(--ok); }
+
+/* 탭 줄 */
+nav.tabs { border-bottom: 1px solid var(--line); flex: none; }
+.tabs-in { max-width: 1400px; margin: 0 auto; padding: 0 24px; display: flex; gap: 4px; }
+.tab { font: inherit; font-weight: 600; font-size: 15px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--text-2);
+  height: 44px; padding: 0 16px; cursor: pointer; transition: color .15s, border-color .15s; }
+.tab:hover { color: var(--text); }
+.tab.on { color: var(--primary); border-bottom-color: var(--primary); }
+.tab:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; }
+
+main { flex: 1; min-height: 0; }
+.view { display: none; height: 100%; } .view.on { display: flex; flex-direction: column; }
+.wrap { max-width: 1400px; width: 100%; margin: 0 auto; padding: 0 24px; }
+
+/* 요약 줄 */
+.sumbar { flex: none; display: flex; align-items: center; gap: 24px; min-height: 56px; padding-top: 8px; padding-bottom: 8px; }
+.sumbar .grow { flex: 1; }
+.counts { display: flex; gap: 16px; font-size: 15px; font-weight: 600; }
+.counts span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.counts b { font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
+
+/* 목록 + 상세 */
+.split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; padding-bottom: 16px; }
+.pane { border: 1px solid var(--line); border-radius: var(--r-l); background: var(--surface); min-height: 0; overflow: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; height: 44px; padding: 0 12px; font-size: 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { position: sticky; top: 0; z-index: 1; background: var(--bg-2); color: var(--text-2); font-weight: 600; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr { cursor: pointer; transition: background-color .15s; }
+tbody tr:hover { background: var(--row-hover); }
+tbody tr.flag { background: var(--row-flag); }
+tbody tr.sel { background: var(--row-on); box-shadow: inset 3px 0 0 var(--primary); }
+tbody tr:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; }
+.cust { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.badge.danger { color: var(--danger); } .badge.warn { color: var(--warn); } .badge.ok { color: var(--ok); } .badge.none { color: var(--text-2); }
+.badge.none::before { background: transparent; border: 1px solid currentColor; }
+.changed { font-size: 14px; color: var(--primary); font-weight: 600; margin-left: 6px; }
+
+/* 상세 */
+.detail { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 16px; }
+.empty { height: 100%; display: flex; align-items: center; justify-content: center; color: var(--text-2); padding: 24px; text-align: center; }
+.d-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.d-head p { color: var(--text-2); font-size: 14px; margin-top: 2px; }
+.d-state { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+.d-state .lab { color: var(--text-2); margin-right: 6px; }
+.docbox { position: relative; border-radius: var(--r-m); outline: 1px solid rgba(0,0,0,.1); outline-offset: -1px; overflow: hidden; }
+.docbox img { display: block; width: 100%; height: auto; }
+.hl { position: absolute; border: 2px solid var(--danger); border-radius: 2px; }
+.hl.warn { border-color: var(--warn); }
+.hl-tag { position: absolute; transform: translate(-100%, -50%); background: var(--danger); color: var(--primary-ink); font-size: 14px; font-weight: 600; padding: 1px 8px; border-radius: 2px; white-space: nowrap; }
+.hl-tag.warn { background: var(--warn); }
+.docnone { border: 1px dashed var(--line); border-radius: var(--r-m); padding: 24px; color: var(--danger); font-weight: 600; text-align: center; }
+.src { font-size: 14px; color: var(--text-2); }
+.chk td { white-space: normal; height: auto; padding: 10px 12px; vertical-align: top; }
+.chk tbody tr { cursor: default; } .chk tbody tr:hover { background: none; }
+.chk td:first-child { width: 34%; }
+.q { font-weight: 600; }
+.reason { font-size: 14px; color: var(--text); padding: 10px 12px; border-left: 3px solid var(--danger); background: var(--row-flag); }
+.reason.warn { border-left-color: var(--warn); }
+textarea { width: 100%; font: inherit; font-size: 14px; line-height: 1.55; border: 1px solid var(--line); border-radius: var(--r-m); padding: 10px 12px; resize: vertical; color: var(--text); background: var(--surface); }
+textarea:focus-visible, input:focus-visible { outline: 3px solid var(--primary); outline-offset: 0; border-color: var(--primary); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row .grow { flex: 1; }
+
+.btn { font: inherit; font-size: 14px; font-weight: 600; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: var(--r-m);
+  height: 36px; min-width: 40px; padding: 0 16px; cursor: pointer; white-space: nowrap; transition: background-color .15s, border-color .15s; }
 .btn:hover { background: var(--row-hover); }
+.btn:active { background: var(--row-on); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
-.btn.primary:hover { filter: brightness(.95); }
-table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; height: 44px; padding: 0 12px; font-size: 14px; border-bottom: 1px solid var(--line); }
-tbody tr:hover { background: var(--row-hover); }
-th { position: sticky; top: 0; background: var(--bg-2); color: var(--text-2); font-weight: 600; }
-td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
-.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
-.badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.badge.danger { color: var(--danger); } .badge.warn { color: var(--warn); } .badge.ok { color: var(--ok); }
+.btn.primary:hover { filter: brightness(.94); }
+.btn.big { height: 40px; font-size: 15px; padding: 0 20px; }
+
+/* 규칙 화면 */
+.rules-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 16px 24px; }
+.box { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+.rtab td { white-space: normal; height: auto; padding: 10px 12px; }
+.rtab tbody tr { cursor: default; } .rtab tbody tr:hover { background: none; }
+.rtab tr.new { background: var(--row-on); }
+.prop td { white-space: normal; height: auto; padding: 10px 12px; vertical-align: top; }
+.prop tbody tr { cursor: default; } .prop tbody tr:hover { background: none; }
+.cite { font-size: 14px; color: var(--text-2); }
+.notes { font-size: 14px; color: var(--warn); margin: 0; padding-left: 18px; }
+.hist { font-size: 14px; color: var(--text-2); margin: 0; padding-left: 18px; }
+.changes-list { font-size: 14px; margin: 0; padding-left: 18px; }
+.changes-list button { font: inherit; color: var(--primary); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; min-height: 24px; }
+
+/* 결과 화면 */
+.res-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; padding: 16px 24px; align-items: start; }
+.res-grid .pane { max-height: 100%; }
+.big { font-size: 56px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.big small { font-size: 28px; font-weight: 600; }
+.big .to { color: var(--primary); }
+.bars { display: grid; grid-template-columns: 96px 1fr 64px; gap: 8px 12px; align-items: center; font-size: 14px; }
+.bar { height: 20px; background: var(--line); border-radius: 2px; }
+.bar.on { background: var(--primary); }
+.formula { font-size: 15px; background: var(--bg-2); border-radius: var(--r-m); padding: 12px 16px; }
+.inputs { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--text-2); }
+.inputs label { display: flex; align-items: center; gap: 6px; }
+.inputs input { width: 72px; height: 36px; font: inherit; font-size: 14px; text-align: right; border: 1px solid var(--line); border-radius: var(--r-m); padding: 0 8px; color: var(--text); font-variant-numeric: tabular-nums; }
+.ask { font-size: 16px; font-weight: 600; border-top: 1px solid var(--line); padding-top: 14px; }
+
+/* 새 서류 */
+.drop { border: 1px dashed var(--text-2); border-radius: var(--r-l); padding: 24px; text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.drop.over { background: var(--row-on); border-color: var(--primary); }
+.timer { font-size: 15px; font-weight: 600; color: var(--primary); font-variant-numeric: tabular-nums; }
+
 #toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--surface);
-  padding: 10px 18px; border-radius: var(--r-m); font-weight: 600; display: none; z-index: 1000; }
-#reset { position: fixed; right: 12px; bottom: 12px; font-size: 14px; padding: 6px 10px; color: var(--text-2); }
+  padding: 10px 18px; border-radius: var(--r-m); font-weight: 600; font-size: 14px; display: none; z-index: 1000; box-shadow: 0 2px 8px var(--scrim); max-width: 90vw; }
+.tabs-in .grow { flex: 1; }
+.btn.quiet { align-self: center; border-color: transparent; background: none; color: var(--text-2); font-weight: 400; }
+.btn.quiet:hover { background: var(--row-hover); }
+.pane.list { padding: 8px 8px 8px; }
+.pane.list th { top: -8px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
 <header class="top">
   <div class="top-in">
-    <div>
-      <h1 id="appName"></h1>
-      <p id="appDesc"></p>
-    </div>
+    <div class="brand"><h1 id="appName"></h1><p id="appDesc"></p></div>
+    <div class="grow"></div>
+    <span class="conn" id="conn">미리 읽은 결과</span>
+    <button class="btn primary big" id="btnReview">AI로 먼저 검토</button>
   </div>
 </header>
-<div class="wrap">
+<nav class="tabs" aria-label="화면">
+  <div class="tabs-in">
+    <button class="tab on" data-tab="list">신청 목록</button>
+    <button class="tab" data-tab="rules">규칙</button>
+    <button class="tab" data-tab="result">이번 주 결과</button>
+    <div class="grow"></div>
+    <button class="btn quiet" id="reset" title="데모 초기화 (숫자 키 0)">초기화</button>
+  </div>
+</nav>
+<main>
+  <!-- 신청 목록 -->
+  <section class="view on" id="v-list">
+    <div class="wrap sumbar">
+      <p id="sumLine" class="num"></p>
+      <div class="grow"></div>
+      <div class="counts" id="counts"></div>
+      <button class="btn" id="btnNew">새 서류 읽히기</button>
+    </div>
+    <div class="wrap split">
+      <div class="pane list">
+        <table>
+          <thead><tr><th>신청번호</th><th>고객</th><th>채널</th><th class="r">지원금(원)</th><th>AI 제안</th><th>담당자 확정</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="pane" id="detail"></div>
+    </div>
+  </section>
 
-  <!-- 4) 장면: 설계.md 의 데모 시나리오 순서대로 data-scene 을 붙인다. 화면은 1~2개, 장면은 그 안의 단계 -->
-  <section class="scene panel" data-scene="1">
-    <h2>(채울 곳) 장면 1 — 문제 상황</h2>
-    <p>(채울 곳)</p>
-    <button class="btn primary" data-next>(채울 곳) 동사로 쓴 버튼</button>
+  <!-- 규칙 -->
+  <section class="view" id="v-rules">
+    <div class="wrap rules-grid">
+      <div class="pane box">
+        <h2>지금 규칙 <span class="muted" id="ruleCount"></span></h2>
+        <table class="rtab">
+          <thead><tr><th>번호</th><th>규칙</th><th>채널</th><th>어긋나면</th></tr></thead>
+          <tbody id="ruleRows"></tbody>
+        </table>
+        <div><h2>변경 이력</h2><ul class="hist" id="hist"></ul></div>
+      </div>
+      <div class="pane box">
+        <h2>본사 공문 반영</h2>
+        <textarea id="notice" rows="7" placeholder="본사 프로모션 공문 내용을 붙여 넣어 주세요"></textarea>
+        <div class="row">
+          <button class="btn" id="btnSample">샘플 공문 붙여넣기</button>
+          <div class="grow"></div>
+          <button class="btn primary" id="btnPropose">AI로 규칙 변경안 만들기</button>
+        </div>
+        <div id="proposal"></div>
+      </div>
+    </div>
   </section>
-  <section class="scene panel" data-scene="2">
-    <h2>(채울 곳) 장면 2</h2>
-    <table>
-      <thead><tr><th>(채울 곳)</th><th class="r">(채울 곳)</th><th>판정</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-    <p><button class="btn primary" data-next>(채울 곳)</button></p>
+
+  <!-- 이번 주 결과 -->
+  <section class="view" id="v-result">
+    <div class="wrap res-grid">
+      <div class="pane box" id="effect"></div>
+      <div class="pane box" id="weekly"></div>
+    </div>
   </section>
-  <section class="scene panel" data-scene="3">
-    <h2>(채울 곳) 장면 3 — 결과 숫자</h2>
-    <p>(채울 곳)</p>
-  </section>
-</div>
+</main>
+<div id="scene-markers" hidden><i data-scene="1"></i><i data-scene="2"></i><i data-scene="3"></i><i data-scene="4"></i><i data-scene="5"></i><i data-scene="6"></i></div>
+<input type="file" id="file" accept="image/*" class="sr" tabindex="-1" aria-hidden="true">
 <div id="toast" role="status"></div>
-<button class="btn" id="reset" title="데모 초기화 (숫자 키 0)">초기화</button>
 
+<!-- 기본 규칙: 화면의 규칙표와 판정이 이 값을 쓴다(제작/build_cache.py 도 읽는다). 예시 규칙, 실제 사내 기준 아님 -->
+<script type="application/json" id="rules-default">
+[
+ {"id": "R1", "label": "필수 서류가 첨부돼 있다", "channels": ["재구매", "트레이드인", "법인"], "kind": "doc", "onFail": "확인 필요"},
+ {"id": "R2", "label": "등록증 소유자와 신청 고객이 같다", "channels": ["재구매", "트레이드인"], "kind": "eq", "a": "등록증.소유자", "b": "신청.고객", "onFail": "확인 필요"},
+ {"id": "R3", "label": "등록증 차대번호와 신청 화면의 구차 차대번호가 같다", "channels": ["재구매", "트레이드인"], "kind": "eq", "a": "등록증.차대번호", "b": "신청.구차 차대번호", "onFail": "확인 필요"},
+ {"id": "R4", "label": "구차를 최초등록일부터 {days}일 이상 보유했다", "channels": ["재구매"], "kind": "minDays", "field": "등록증.최초등록일", "days": 365, "onFail": "확인 필요"},
+ {"id": "R5", "label": "사업자등록증 상호와 계약자 명의가 같다", "channels": ["법인"], "kind": "eq", "a": "사업자등록증.상호", "b": "신청.계약자", "onFail": "확인 필요"},
+ {"id": "R6", "label": "업태·종목에 제외 업종(자동차 임대, 리스)이 없다", "channels": ["법인"], "kind": "noWord", "fields": ["사업자등록증.업태", "사업자등록증.종목"], "words": ["자동차 임대", "리스"], "onFail": "보류"},
+ {"id": "R7", "label": "지원금 = 차량가 × 지원율", "channels": ["재구매", "트레이드인", "법인"], "kind": "calc", "onFail": "확인 필요"}
+]
+</script>
+<script src="data.js"></script>
+<script src="ai_cache.js"></script>
 <script>
-// 5) 설정: 이름, 문구, 판정 규칙. 값은 발표/원본.md 와 같아야 한다
+// 설정: 이름, 문구, 효과 가정. 값은 발표/원본.md 와 같아야 한다
 const CONFIG = {
-  appName: "(채울 곳) 앱 이름",
-  appDesc: "(채울 곳) 한 줄 소개",
-  storageKey: "(채울 곳)-앱영문이름",
-  rules: [ /* { id: "r1", label: "판정 규칙 설명", test: row => true/false } */ ],
+  appName: "지원금 검토비서",
+  appDesc: "AI가 서류를 먼저 읽고 대조해요. 담당자는 걸린 건만 확정해요.",
+  manager: "윤지아",
+  today: "2026-12-17",
+  minutesBefore: 12,          // 전 건당 검토 분 (가정)
+  effect: { monthly: 160, before: 12, after: 4, range: "14~29", wage: 30000, use: 0.5 },
+  ask: "1월에 한 지점에서 2주 파일럿을 승인해 주십시오. 정보보안 검토를 함께 요청합니다.",
+  docTypeOf: { "재구매": "자동차등록증", "트레이드인": "자동차등록증", "법인": "사업자등록증" },
+  docShort: { "자동차등록증": "등록증", "사업자등록증": "사업자등록증" },
+  allowedFields: ["등록증.최초등록일", "사업자등록증.발급일", "사업자등록증.개업연월일"],
+  rules: JSON.parse(document.getElementById("rules-default").textContent),
 };
-// 6) 데모 데이터: 전부 지어낸 것. 실제 사람·번호 금지. 숫자는 발표/원본.md 와 같게
-const DEMO_DATA = [
-  /* { id: 1, name: "(가짜)", amount: 0 } */
-];
+// 데모 데이터: 전부 지어낸 것(data.js, ai_cache.js 가 만든다)
+const DEMO_DATA = { apps: window.DEMO_APPS || [], docs: window.DOC_META || {}, cache: window.AI_CACHE || { reads: {}, drafts: {}, rules: {} } };
+const NEW_ID = "DEMO-025";
 
-const store = {
-  get() { try { return JSON.parse(localStorage.getItem(CONFIG.storageKey)); } catch (e) { return null; } },
-  set(v) { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(v)); } catch (e) { /* 저장이 막힌 환경이면 메모리만 쓴다 */ } },
-  clear() { try { localStorage.removeItem(CONFIG.storageKey); } catch (e) {} },
-};
-let state = { scene: 1, data: structuredClone(DEMO_DATA) };
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const won = n => Number(n).toLocaleString("ko-KR");
+const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+const LIVE_OK = location.protocol.startsWith("http");
 
+function fresh() {
+  return {
+    tab: "list", reviewed: false, selected: null, busy: false,
+    apps: structuredClone(DEMO_DATA.apps.filter(a => a.id !== NEW_ID)),
+    rules: structuredClone(CONFIG.rules),
+    reads: {}, decisions: {}, drafts: {}, log: [], changed: {}, history: ["기본 규칙 7개 (예시 규칙)"],
+    proposal: null, notice: "", newOpen: false, newBusy: false, newSec: 0, live: state ? state.live : false,
+  };
+}
+let state = null; state = fresh();
+
+/* ---------- 판정(규칙 = 코드. AI는 읽기만 했다) ---------- */
+function docOf(app, type) { return (app.docs || []).find(d => DEMO_DATA.docs[d] && DEMO_DATA.docs[d].type === type) || (app.liveDoc && app.liveDoc.type === type ? app.liveDoc.id : null); }
+function readOf(app, type) { const d = docOf(app, type); return d ? state.reads[d] : null; }
+function ref(app, r) {
+  const [src, key] = r.split(".");
+  if (src === "신청") return { label: key === "고객" ? "신청 고객" : key === "계약자" ? "계약자 명의" : "신청 화면 " + key,
+    value: key === "고객" ? app.customer : key === "계약자" ? app.contractor : key === "구차 차대번호" ? app.oldVin : app[key] };
+  const type = src === "등록증" ? "자동차등록증" : "사업자등록증";
+  const rd = readOf(app, type);
+  const unread = rd && (rd.unreadable || []).find(u => u.field === key);
+  return { label: src + " " + key, value: rd ? (rd.fields || {})[key] : undefined, doc: docOf(app, type), field: key, unread, missingDoc: !rd };
+}
+const norm = s => String(s || "").replace(/\s+/g, "").replace(/\(주\)|㈜|주식회사/g, "").toUpperCase();
+function ruleLabel(r) { return r.label.replace("{days}", r.days); }
+
+function evaluate(app) {
+  const hits = [], checks = [];
+  for (const r of state.rules) {
+    if (!r.channels.includes(app.channel)) continue;
+    const add = (ok, text, refs, sev) => { checks.push({ rule: r, ok, text }); if (!ok) hits.push({ rule: r, sev: sev || r.onFail, text, refs: refs || [] }); };
+    if (r.kind === "doc") {
+      const type = CONFIG.docTypeOf[app.channel], has = !!docOf(app, type);
+      add(has, has ? CONFIG.docShort[type] + " 첨부됨" : CONFIG.docShort[type] + " 미첨부");
+      continue;
+    }
+    if (r.kind === "calc") {
+      const calc = Math.round(app.price * app.rate / 100);
+      add(calc === app.amount, `차량가 ${won(app.price)}원 × ${app.rate}% = ${won(calc)}원` + (calc === app.amount ? "" : `, 신청 ${won(app.amount)}원`));
+      continue;
+    }
+    const refsNeeded = r.kind === "eq" ? [ref(app, r.a), ref(app, r.b)] : r.kind === "noWord" ? r.fields.map(f => ref(app, f)) : [ref(app, r.field)];
+    if (refsNeeded.some(x => x.missingDoc && x.doc === null && x.label.indexOf("신청") !== 0)) continue; // 서류가 없으면 R1이 잡는다
+    const unread = refsNeeded.find(x => x.unread || (x.value == null && x.label.indexOf("신청") !== 0));
+    if (unread) { add(false, `${unread.label} 읽지 못함 (${unread.unread ? unread.unread.reason : "값 없음"}) — 담당자 확인`, [unread], "보류"); continue; }
+    if (r.kind === "eq") {
+      const [x, y] = refsNeeded, same = norm(x.value) === norm(y.value);
+      add(same, same ? `${x.label} '${x.value}', ${y.label} '${y.value}' — 같아요` : `${x.label} '${x.value}', ${y.label} '${y.value}' — 서로 달라요`, [x]);
+    } else if (r.kind === "minDays" || r.kind === "maxDays") {
+      const x = refsNeeded[0], n = days(x.value, app.date), ok = r.kind === "minDays" ? n >= r.days : n <= r.days;
+      add(ok, `${x.label} '${x.value}' → 신청일 '${app.date}': ${n}일 (기준 ${r.days}일 ${r.kind === "minDays" ? "이상" : "이내"})`, [x]);
+    } else if (r.kind === "noWord") {
+      let found = null;
+      for (const x of refsNeeded) for (const w of r.words) if (String(x.value).includes(w)) found = found || { x, w };
+      add(!found, found ? `${found.x.label} '${found.x.value}'에 제외 업종 '${found.w}' 포함 — 담당자 판단` : refsNeeded.map(x => `${x.field} '${x.value}'`).join(", ") + " — 제외 업종 없음", found ? [found.x] : []);
+    }
+  }
+  const status = hits.some(h => h.sev === "확인 필요") ? "확인 필요" : hits.some(h => h.sev === "보류") ? "보류" : "정상";
+  return { status, hits, checks };
+}
+const CLS = { "정상": "ok", "확인 필요": "danger", "보류": "warn" };
+const ORDER = { "확인 필요": 0, "보류": 1, "정상": 2 };
+
+/* ---------- AI 호출(로컬 서버 → Claude). 안 되면 미리 읽은 결과 ---------- */
+async function api(path, body) {
+  if (!state.live) throw new Error("오프라인");
+  const r = await fetch("api/" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error(j.error || ("서버 응답 " + r.status));
+  return j;
+}
+async function checkLive() {
+  if (!LIVE_OK) return;
+  try { const r = await fetch("api/health"); const j = await r.json(); state.live = !!j.ok; } catch (e) { state.live = false; }
+  renderConn();
+}
+function renderConn() {
+  const c = $("#conn");
+  c.textContent = state.live ? "AI 실시간 연결" : "미리 읽은 결과";
+  c.classList.toggle("live", state.live);
+}
+
+/* ---------- 화면 그리기 ---------- */
 function toast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg; t.style.display = "block";
-  clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.display = "none"; }, 2200);
+  const t = $("#toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.display = "none"; }, 2800);
 }
-function scenes() { return [...document.querySelectorAll("[data-scene]")]; }
-function showScene(n) {
-  const all = scenes(); n = Math.max(1, Math.min(n, all.length));
-  all.forEach(s => s.classList.toggle("on", Number(s.dataset.scene) === n));
-  state.scene = n; render();
-}
-function render() {
-  // (채울 곳) state 를 화면에 그린다. 장면마다 필요한 부분만 다시 그린다
-}
-function resetDemo() { store.clear(); state = { scene: 1, data: structuredClone(DEMO_DATA) }; showScene(1); toast("데모를 처음 상태로 되돌렸어요"); }
+function allApps() { return state.apps; }
+function docCount() { return allApps().reduce((n, a) => n + (a.docs || []).length, 0); }
+function verdicts() { const m = {}; for (const a of allApps()) m[a.id] = state.reviewed || a.isNew ? evaluate(a) : null; return m; }
 
-document.getElementById("appName").textContent = CONFIG.appName;
-document.getElementById("appDesc").textContent = CONFIG.appDesc;
+function render() {
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === state.tab));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + state.tab));
+  $("#btnReview").disabled = state.busy || state.reviewed;
+  $("#btnReview").textContent = state.reviewed ? "AI 검토 완료" : "AI로 먼저 검토";
+  renderConn();
+  if (state.tab === "list") renderList();
+  if (state.tab === "rules") renderRules();
+  if (state.tab === "result") renderResult();
+}
+
+function renderList() {
+  const V = verdicts(), apps = allApps();
+  const mins = apps.length * CONFIG.minutesBefore;
+  $("#sumLine").innerHTML = `이번 주 신청 <b>${apps.length}건</b> · 서류 ${docCount()}장 · 눈으로 대조하면 약 ${Math.floor(mins / 60)}시간 ${mins % 60}분 <span class="muted">(건당 ${CONFIG.minutesBefore}분, 가정)</span>`;
+  const c = { "정상": 0, "확인 필요": 0, "보류": 0 };
+  Object.values(V).forEach(v => v && c[v.status]++);
+  $("#counts").innerHTML = state.reviewed
+    ? `<span class="badge ok">정상 <b>${c["정상"]}</b></span><span class="badge danger">확인 필요 <b>${c["확인 필요"]}</b></span><span class="badge warn">보류 <b>${c["보류"]}</b></span>`
+    : `<span class="badge none">검토 전 <b>${apps.length}</b></span>`;
+  $("#btnNew").disabled = state.newBusy;
+  const sorted = state.reviewed ? [...apps].sort((a, b) => (ORDER[V[a.id].status] - ORDER[V[b.id].status]) || (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || a.id.localeCompare(b.id)) : apps;
+  $("#rows").innerHTML = sorted.map(a => {
+    const v = V[a.id], d = state.decisions[a.id];
+    const ai = a.reading ? `<span class="badge none">읽는 중</span>` : v ? `<span class="badge ${CLS[v.status]}">${v.status}</span>${state.changed[a.id] ? '<span class="changed">바뀜</span>' : ""}` : `<span class="badge none">검토 전</span>`;
+    const fin = d ? `<span class="badge ${d.result === "정상" ? "ok" : "danger"}">${d.result === "정상" ? "정상" : "보완 요청"}</span>` : `<span class="muted">—</span>`;
+    const cls = [v && v.status !== "정상" ? "flag" : "", state.selected === a.id ? "sel" : ""].join(" ");
+    return `<tr class="${cls}" data-id="${a.id}" tabindex="0"><td class="num">${a.id}${a.isNew ? ' <span class="changed">새 건</span>' : ""}</td><td class="cust">${esc(a.customer)}</td><td>${a.channel}</td><td class="r">${won(a.amount)}</td><td>${ai}</td><td>${fin}</td></tr>`;
+  }).join("");
+  renderDetail(V);
+}
+
+function docImage(app, v) {
+  const type = CONFIG.docTypeOf[app.channel], did = docOf(app, type);
+  if (!did) return `<div class="docnone">${CONFIG.docShort[type]}이 첨부되지 않았어요</div>`;
+  const meta = DEMO_DATA.docs[did] || (app.liveDoc && app.liveDoc.id === did ? app.liveDoc : null);
+  if (!meta) return "";
+  const boxes = [];
+  if (v && meta.boxes) for (const h of v.hits) for (const r of h.refs) {
+    const b = r.field && meta.boxes[r.field];
+    if (b && r.doc === did) boxes.push({ b, warn: h.sev === "보류", tag: h.rule.id + " " + (h.sev === "보류" ? "확인 못 함" : "불일치") });
+  }
+  return `<div class="docbox"><img src="${meta.img}" alt="${type} 이미지 (시연용 가짜 서류)">` +
+    boxes.map(({ b, warn, tag }, i) => {
+      const st = `left:${b[0] * 100}%;top:${b[1] * 100}%;width:${b[2] * 100}%;height:${b[3] * 100}%`;
+      return `<div class="hl ${warn ? "warn" : ""}" style="${st}"></div>` + (i === 0 ? `<div class="hl-tag ${warn ? "warn" : ""}" style="left:calc(${(b[0] + b[2]) * 100}% - 6px);top:${(b[1] + b[3] / 2) * 100}%">${esc(tag)}</div>` : "");
+    }).join("") + `</div>`;
+}
+
+function readSource(app) {
+  const type = CONFIG.docTypeOf[app.channel], did = docOf(app, type), rd = did && state.reads[did];
+  if (!rd) return "";
+  const how = rd.via === "live" ? "방금 실시간으로 읽음" : "서류 도착 때 미리 읽어 둔 결과";
+  return `<p class="src">AI 읽기: ${how} · ${rd.seconds}초 · Claude ${esc(rd.model || "")}</p>`;
+}
+
+function renderDetail(V) {
+  const el = $("#detail");
+  if (state.newOpen) { el.innerHTML = newDocPanel(); bindDrop(); return; }
+  const app = allApps().find(a => a.id === state.selected);
+  if (!app) { el.innerHTML = `<div class="empty">${state.reviewed ? "왼쪽에서 신청 건을 고르면 서류와 근거가 보여요" : "[AI로 먼저 검토]를 누르면 AI가 읽어 둔 서류를 규칙과 대조해요"}</div>`; return; }
+  const v = V[app.id], d = state.decisions[app.id];
+  const acts = !v ? "" : d ? `<button class="btn" id="btnUndo">되돌리기</button>` :
+    (v.status !== "정상" ? `<button class="btn" id="btnOkay">정상으로 확정</button><button class="btn primary" id="btnFix">보완 요청으로 확정</button>` : `<button class="btn primary" id="btnOkay">정상으로 확정</button>`);
+  let html = `<div class="detail"><div class="d-head"><div><h2>${app.id} · ${esc(app.customer)}</h2>
+    <p>${app.channel} · ${esc(app.car)} · ${app.branch} · SC ${esc(app.sc)} · 신청일 ${app.date} · 지원금 ${won(app.amount)}원</p></div><div class="row" style="flex-wrap:nowrap">${acts}</div></div>`;
+  if (!v) { el.innerHTML = html + `<div class="empty">아직 검토 전이에요</div></div>`; return; }
+  html += `<div class="d-state"><span><span class="lab">AI 제안</span><span class="badge ${CLS[v.status]}">${v.status}</span></span>
+    <span><span class="lab">담당자 확정</span>${d ? `<span class="badge ${d.result === "정상" ? "ok" : "danger"}">${d.result === "정상" ? "정상" : "보완 요청"}</span> <span class="muted">${esc(d.by)} ${d.at}</span>` : `<span class="muted">아직 없음</span>`}</span></div>`;
+  html += docImage(app, v) + readSource(app);
+  html += v.hits.map(h => `<div class="reason ${h.sev === "보류" ? "warn" : ""}"><b>${h.rule.id}</b> ${esc(h.text)}</div>`).join("");
+  if (v.status !== "정상") {
+    const draft = state.drafts[app.id];
+    html += `<h2>SC에게 보낼 문구 <span class="muted" style="font-weight:400;font-size:14px">${draft ? esc(draft.src) : ""}</span></h2>
+      <textarea id="draft" rows="3">${esc(draft ? draft.text : "")}</textarea>`;
+  }
+  if (v.status !== "정상") html += `<div class="row"><button class="btn" id="btnRedraft">${state.drafts[app.id] ? "AI로 다시 쓰기" : "AI로 문구 쓰기"}</button><button class="btn" id="btnCopy">문구 복사</button></div>`;
+  html += `<table class="chk"><thead><tr><th>규칙</th><th>대조 결과</th></tr></thead><tbody>` +
+    v.checks.map(c => `<tr><td>${c.rule.id} ${esc(ruleLabel(c.rule))}</td><td><span class="badge ${c.ok ? "ok" : CLS[c.rule.onFail === "보류" || /읽지 못함/.test(c.text) ? "보류" : "확인 필요"]}">${c.ok ? "맞음" : "걸림"}</span> ${esc(c.text)}</td></tr>`).join("") + `</tbody></table></div>`;
+  el.innerHTML = html;
+}
+
+function newDocPanel() {
+  const app = DEMO_DATA.apps.find(a => a.id === NEW_ID);
+  return `<div class="detail"><h2>새 신청 서류 읽히기</h2>
+    <p class="muted">${app.id} · ${esc(app.customer)} · ${app.channel} · ${esc(app.car)} · SC ${esc(app.sc)}</p>
+    <div class="drop" id="drop">${state.newBusy
+      ? `<p class="timer" id="timer">Claude가 서류를 읽고 있어요… ${state.newSec}초</p><p class="muted">읽은 값은 규칙과 대조해 바로 판정해요</p>`
+      : `<p>등록증 이미지를 여기에 끌어다 놓거나</p><div class="row"><button class="btn" id="btnPick">파일 고르기</button><button class="btn primary" id="btnSampleDoc">샘플 서류로 읽히기</button></div>
+         <p class="src">${state.live ? "AI 실시간 연결: 지금 Claude가 직접 읽어요" : "AI 연결이 없어 미리 읽은 결과로 보여 드려요"}</p>`}</div>
+    <div class="row"><div class="grow"></div><button class="btn" id="btnNewClose" ${state.newBusy ? "disabled" : ""}>닫기</button></div></div>`;
+}
+
+function renderRules() {
+  $("#ruleCount").textContent = state.rules.length + "개";
+  $("#ruleRows").innerHTML = state.rules.map(r => `<tr class="${r._new || r._changed ? "new" : ""}"><td class="num">${r.id}</td><td>${esc(ruleLabel(r))}${r._new ? ' <span class="changed">신설</span>' : r._changed ? ' <span class="changed">바뀜</span>' : ""}</td><td>${r.channels.length === 3 ? "전체" : r.channels.join(", ")}</td><td><span class="badge ${CLS[r.onFail]}">${r.onFail}</span></td></tr>`).join("");
+  $("#hist").innerHTML = state.history.map(h => `<li>${esc(h)}</li>`).join("");
+  if ($("#notice").value !== state.notice) $("#notice").value = state.notice;
+  $("#btnPropose").disabled = state.busy;
+  const p = state.proposal, box = $("#proposal");
+  if (state.busy === "rules") { box.innerHTML = `<p class="timer" id="timer">Claude가 공문을 읽고 있어요… ${state.newSec}초</p>`; return; }
+  if (!p) { box.innerHTML = ""; return; }
+  if (p.applied) {
+    box.innerHTML = `<h2>적용했어요</h2><p>규칙을 바꾸고 ${allApps().length}건을 다시 판정했어요. 판정이 바뀐 건 ${p.changedList.length}건이에요.</p>
+      <ul class="changes-list">${p.changedList.map(c => `<li><button data-open="${c.id}">${c.id}</button> ${esc(c.customer)}: ${c.from} → ${c.to}</li>`).join("")}</ul>`;
+    return;
+  }
+  box.innerHTML = `<h2>AI 규칙 변경안 <span class="muted" style="font-weight:400;font-size:14px">${esc(p.src)}</span></h2>
+    <table class="prop"><thead><tr><th>바꿀 것</th><th>공문 근거 문장</th></tr></thead><tbody>${p.valid.map(c => `<tr><td class="q">${esc(c.summary)}</td><td class="cite">"${esc(c.quote)}"</td></tr>`).join("")}</tbody></table>
+    ${p.invalid.length ? `<p class="notes">규칙표로 옮길 수 없어 뺀 변경안 ${p.invalid.length}개</p>` : ""}
+    ${(p.notes || []).length ? `<div><p class="muted" style="font-size:14px">담당자가 판단할 것</p><ul class="notes">${p.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>` : ""}
+    <div class="row"><div class="grow"></div><button class="btn" id="btnDiscard">버리기</button><button class="btn primary" id="btnApply" ${p.valid.length ? "" : "disabled"}>변경안 적용</button></div>`;
+}
+
+function renderResult() {
+  const E = CONFIG.effect, V = verdicts();
+  const saved = E.monthly * (E.before - E.after) / 60;
+  const money = Math.round(saved * E.wage * E.use / 10000);
+  $("#effect").innerHTML = `<h2>기대 효과 <span class="muted" style="font-weight:400">(가정, 파일럿에서 잼)</span></h2>
+    <p class="big">건당 ${E.before}분 → <span class="to">${E.after}분</span></p>
+    <div class="bars"><span>지금</span><div class="bar" style="width:100%"></div><span class="num">${E.before}분</span>
+      <span>검토비서</span><div class="bar on" style="width:${E.after / E.before * 100}%"></div><span class="num">${E.after}분</span></div>
+    <p class="formula num">월 절감 시간 = 월 신청 ${E.monthly}건 × (${E.before}분 − ${E.after}분) ÷ 60 = <b>${Math.round(saved)}시간</b> <span class="muted">(범위 ${E.range}시간)</span></p>
+    <div class="inputs"><label>월 신청 <input type="number" id="inMonthly" value="${E.monthly}" min="0">건</label>
+      <label>지금 <input type="number" id="inBefore" value="${E.before}" min="0">분</label>
+      <label>검토비서 <input type="number" id="inAfter" value="${E.after}" min="0">분</label></div>
+    <p class="muted" style="font-size:14px">금액으로는 월 약 ${money}만 원(시간당 ${won(E.wage)}원 × 활용률 ${E.use * 100}%, 가정). 줄어든 시간은 SC 지원과 정산 대조에 씁니다.</p>
+    <p class="ask">${esc(CONFIG.ask)}</p>`;
+  const c = { "정상": 0, "확인 필요": 0, "보류": 0 }, f = { "정상": 0, "보완 요청": 0 };
+  Object.values(V).forEach(v => v && c[v.status]++);
+  Object.values(state.decisions).forEach(d => f[d.result === "정상" ? "정상" : "보완 요청"]++);
+  const diff = state.log.filter(l => (l.ai === "정상") !== (l.final === "정상"));
+  $("#weekly").innerHTML = `<h2>이번 주 처리 현황 <span class="muted" style="font-weight:400">(데모 데이터)</span></h2>
+    <table class="rtab"><thead><tr><th></th><th class="r">건수</th></tr></thead><tbody>
+      <tr><td>AI 제안: 정상 · 확인 필요 · 보류</td><td class="r">${state.reviewed ? `${c["정상"]} · ${c["확인 필요"]} · ${c["보류"]}` : "검토 전"}</td></tr>
+      <tr><td>담당자 확정: 정상 · 보완 요청</td><td class="r">${f["정상"]} · ${f["보완 요청"]}</td></tr>
+      <tr><td>AI 제안과 다르게 확정한 건</td><td class="r">${diff.length}</td></tr></tbody></table>
+    <div><h2>확정 기록</h2>${state.log.length ? `<ul class="hist">${state.log.slice().reverse().map(l => `<li>${l.time} ${esc(l.by)} · ${l.id} · AI 제안 ${l.ai} → 확정 ${l.final}</li>`).join("")}</ul>` : `<p class="muted">아직 확정한 건이 없어요. 신청 목록에서 확정하면 여기에 남아요.</p>`}</div>
+    <div class="row"><div class="grow"></div><button class="btn primary" id="btnCsv" ${state.reviewed ? "" : "disabled"}>결과 내려받기</button></div>`;
+}
+
+/* ---------- 동작 ---------- */
+function loadCachedReads(ids) {
+  for (const did of ids) {
+    const r = DEMO_DATA.cache.reads[did];
+    if (r && !r.error) state.reads[did] = Object.assign({ via: "cache" }, r);
+  }
+}
+function allDocIds() { return allApps().flatMap(a => a.docs || []); }
+
+async function runReview(instant) {
+  if (state.reviewed || state.busy) return;
+  loadCachedReads(allDocIds());
+  if (instant) { state.reviewed = true; seedDrafts(); render(); return; }
+  state.busy = true; render();
+  const order = allApps().map(a => a.id);
+  for (const id of order) { const a = allApps().find(x => x.id === id); a.reading = true; renderList(); await sleep(70); a.reading = false; }
+  state.reviewed = true; state.busy = false; seedDrafts(); render();
+  const V = verdicts(), n = Object.values(V).filter(v => v && v.status !== "정상").length;
+  toast(`AI 검토를 마쳤어요. 담당자가 볼 건 ${n}건이에요.`);
+}
+const sleep = ms => new Promise(r => setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms));
+
+function seedDrafts() {
+  for (const [id, d] of Object.entries(DEMO_DATA.cache.drafts || {})) if (!state.drafts[id]) state.drafts[id] = { text: d.text, src: "AI 초안 · 미리 쓴 것" };
+}
+function fallbackDraft(app, v) {
+  return `[보완 요청] ${app.id} ${app.customer} 고객 ${app.channel} 지원금\n` + v.hits.map(h => "- " + h.text).join("\n") + `\n확인 후 서류를 다시 첨부해 주세요.`;
+}
+async function redraft() {
+  const app = allApps().find(a => a.id === state.selected), v = evaluate(app);
+  const btn = $("#btnRedraft"); btn.disabled = true; btn.textContent = "쓰는 중…";
+  try {
+    const j = await api("draft", { id: app.id, customer: app.customer, channel: app.channel, sc: app.sc, manager: CONFIG.manager, status: v.status, reasons: v.hits.map(h => h.rule.id + " " + h.text) });
+    state.drafts[app.id] = { text: j.text, src: `AI 초안 · 방금 씀 · ${j.seconds}초` };
+  } catch (e) {
+    if (!state.drafts[app.id]) state.drafts[app.id] = { text: fallbackDraft(app, v), src: "AI 연결이 없어 자동 문구" };
+    toast("AI 연결이 안 돼서 미리 쓴 문구로 보여 드려요");
+  }
+  renderList();
+}
+function decide(result) {
+  const app = allApps().find(a => a.id === state.selected), v = evaluate(app);
+  const now = new Date(), at = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const t = $("#draft");
+  if (t && state.drafts[app.id]) state.drafts[app.id].text = t.value;
+  state.decisions[app.id] = { result, by: CONFIG.manager, at, text: t ? t.value : "" };
+  state.log.push({ time: at, by: CONFIG.manager, id: app.id, ai: v.status, final: result === "정상" ? "정상" : "보완 요청" });
+  toast(result === "정상" ? "정상으로 확정했어요" : "보완 요청으로 확정했어요");
+  renderList();
+}
+function undo() {
+  const id = state.selected; delete state.decisions[id];
+  const i = state.log.map(l => l.id).lastIndexOf(id); if (i >= 0) state.log.splice(i, 1);
+  toast("확정을 되돌렸어요"); renderList();
+}
+
+/* 새 서류(장면 4) */
+function openNew() { if (!state.reviewed) runReview(true); state.newOpen = true; state.tab = "list"; render(); }
+function addNewApp(read, via) {
+  const base = DEMO_DATA.apps.find(a => a.id === NEW_ID);
+  let app = allApps().find(a => a.id === NEW_ID);
+  if (!app) { app = structuredClone(base); app.isNew = true; state.apps.push(app); }
+  const did = app.docs[0];
+  state.reads[did] = Object.assign({ via }, read);
+  state.newOpen = false; state.selected = NEW_ID; render();
+}
+async function readNew(payload) {
+  if (state.newBusy) return;
+  state.newBusy = true; state.newSec = 0; renderList();
+  const tick = setInterval(() => { state.newSec++; const t = $("#timer"); if (t) t.textContent = `Claude가 서류를 읽고 있어요… ${state.newSec}초`; }, 1000);
+  try {
+    const j = await api("read", payload);
+    addNewApp(j, "live");
+    toast(`Claude가 ${j.seconds}초 만에 읽었어요`);
+  } catch (e) {
+    const cached = DEMO_DATA.cache.reads[NEW_ID + "_등록증"];
+    if (payload.sample && cached) { addNewApp(cached, "cache"); toast("AI 연결이 안 돼서 미리 읽은 결과로 보여 드려요"); }
+    else toast("서류를 읽지 못했어요. 샘플 서류로 다시 해 주세요");
+  } finally { clearInterval(tick); state.newBusy = false; renderList(); }
+}
+function bindDrop() {
+  const d = $("#drop"); if (!d) return;
+  d.ondragover = e => { e.preventDefault(); d.classList.add("over"); };
+  d.ondragleave = () => d.classList.remove("over");
+  d.ondrop = e => { e.preventDefault(); d.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) sendFile(f); };
+}
+function sendFile(f) {
+  if (!/^image\//.test(f.type)) { toast("이미지 파일(PNG, JPG)을 올려 주세요"); return; }
+  const r = new FileReader();
+  r.onload = () => readNew({ image: r.result, name: f.name });
+  r.readAsDataURL(f);
+}
+
+/* 규칙(장면 5) */
+function validateChanges(changes) {
+  const valid = [], invalid = [];
+  for (const c of changes || []) {
+    if (c.op === "change") {
+      const r = state.rules.find(x => x.id === c.id);
+      if (r && c.param === "days" && typeof r.days === "number" && Number.isFinite(+c.to) && c.quote) valid.push(c); else invalid.push(c);
+    } else if (c.op === "add" && c.rule) {
+      const r = c.rule;
+      const kindOk = (r.kind === "minDays" || r.kind === "maxDays") && CONFIG.allowedFields.includes(r.field) && Number.isFinite(+r.days);
+      if (kindOk && Array.isArray(r.channels) && c.quote && !state.rules.find(x => x.id === r.id)) valid.push(c); else invalid.push(c);
+    } else invalid.push(c);
+  }
+  return { valid, invalid };
+}
+async function propose() {
+  state.notice = $("#notice").value.trim();
+  if (!state.notice) { toast("공문 내용을 붙여 넣어 주세요"); return; }
+  state.busy = "rules"; state.newSec = 0; state.proposal = null; renderRules();
+  const tick = setInterval(() => { state.newSec++; const t = $("#timer"); if (t) t.textContent = `Claude가 공문을 읽고 있어요… ${state.newSec}초`; }, 1000);
+  let res, src;
+  try { res = await api("rules", { notice: state.notice, rules: state.rules.map(stripMeta) }); src = `방금 만듦 · ${res.seconds}초`; }
+  catch (e) {
+    if (state.notice === (window.SAMPLE_NOTICE || "").trim() && DEMO_DATA.cache.rules && DEMO_DATA.cache.rules.changes) { res = DEMO_DATA.cache.rules; src = "미리 만든 변경안"; toast("AI 연결이 안 돼서 미리 만든 변경안으로 보여 드려요"); }
+    else { toast("AI 연결이 안 돼서 변경안을 만들지 못했어요. 샘플 공문으로 해 주세요"); }
+  }
+  clearInterval(tick); state.busy = false;
+  if (res) { const { valid, invalid } = validateChanges(res.changes); state.proposal = { valid, invalid, notes: res.notes || [], src }; }
+  render();
+}
+const stripMeta = r => { const o = Object.assign({}, r); delete o._new; delete o._changed; return o; };
+function applyProposal() {
+  if (!state.reviewed) runReview(true);
+  const before = verdicts();
+  const parts = [];
+  for (const c of state.proposal.valid) {
+    if (c.op === "change") { const r = state.rules.find(x => x.id === c.id); parts.push(`${r.id} ${r.days}일 → ${c.to}일`); r.days = +c.to; r._changed = true; }
+    else { const r = Object.assign({ onFail: "확인 필요" }, c.rule); r.label = r.label || c.summary; r._new = true; state.rules.push(r); parts.push(`${r.id} 신설`); }
+  }
+  const after = verdicts(), changedList = [];
+  state.changed = {};
+  for (const a of allApps()) if (before[a.id] && after[a.id] && before[a.id].status !== after[a.id].status) {
+    state.changed[a.id] = true; changedList.push({ id: a.id, customer: a.customer, from: before[a.id].status, to: after[a.id].status });
+  }
+  state.history.push(`${CONFIG.today} ${CONFIG.manager} 본사 공문 반영: ${parts.join(", ")}`);
+  state.proposal.applied = true; state.proposal.changedList = changedList;
+  toast(`규칙을 바꾸고 ${allApps().length}건을 다시 판정했어요. 바뀐 건 ${changedList.length}건이에요.`);
+  render();
+}
+
+/* 내려받기(장면 6) */
+function downloadCsv() {
+  const V = verdicts();
+  const q = s => '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"';
+  const head = ["신청번호", "신청일", "지점", "SC", "고객", "채널", "지원금", "AI 제안", "걸린 이유", "담당자 확정", "확정자", "보완 요청 문구"];
+  const lines = allApps().map(a => { const v = V[a.id], d = state.decisions[a.id];
+    return [a.id, a.date, a.branch, a.sc, a.customer, a.channel, a.amount, v ? v.status : "검토 전", v ? v.hits.map(h => h.rule.id + " " + h.text).join(" / ") : "",
+      d ? (d.result === "정상" ? "정상" : "보완 요청") : "", d ? d.by : "", d ? d.text : ""].map(q).join(","); });
+  const blob = new Blob(["﻿" + [head.map(q).join(","), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob), link = document.createElement("a");
+  link.href = url; link.download = `지원금검토_${CONFIG.today}.csv`; document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast("결과를 내려받았어요");
+}
+
+/* ---------- 장면(리허설 장치) ---------- */
+function showScene(n) {
+  const live = state.live;
+  state = fresh(); state.live = live;
+  if (n >= 2) runReview(true);
+  if (n === 3) state.selected = "DEMO-007";
+  if (n === 4) { const c = DEMO_DATA.cache.reads[NEW_ID + "_등록증"]; if (c) addNewApp(c, "cache"); }
+  if (n === 5) { state.tab = "rules"; state.notice = (window.SAMPLE_NOTICE || "").trim();
+    const r = DEMO_DATA.cache.rules; if (r && r.changes) { const { valid, invalid } = validateChanges(r.changes); state.proposal = { valid, invalid, notes: r.notes || [], src: "미리 만든 변경안" }; } }
+  if (n === 6) {
+    state.tab = "result";
+    const seed = [["DEMO-007", "보완 요청", "09:12"], ["DEMO-004", "보완 요청", "09:15"], ["DEMO-020", "정상", "09:21"]]; // 020: AI 보류 → 담당자가 업무용 구매로 판단해 정상
+    for (const [id, result, at] of seed) {
+      state.decisions[id] = { result, by: CONFIG.manager, at, text: (state.drafts[id] || {}).text || "" };
+      state.log.push({ time: at, by: CONFIG.manager, id, ai: evaluate(allApps().find(a => a.id === id)).status, final: result });
+    }
+  }
+  render();
+}
+function resetDemo() { showScene(1); toast("데모를 처음 상태로 되돌렸어요"); }
+
+$("#appName").textContent = CONFIG.appName;
+$("#appDesc").textContent = CONFIG.appDesc;
 document.title = CONFIG.appName;
+
 document.addEventListener("click", e => {
-  if (e.target.closest("[data-next]")) showScene(state.scene + 1);
+  const t = e.target;
+  const tab = t.closest(".tab"); if (tab) { state.tab = tab.dataset.tab; state.newOpen = false; render(); return; }
+  const tr = t.closest("#rows tr"); if (tr) { state.selected = tr.dataset.id; state.newOpen = false; renderList(); return; }
+  const open = t.closest("[data-open]"); if (open) { state.tab = "list"; state.selected = open.dataset.open; render(); return; }
+  const id = t.closest("button") && t.closest("button").id;
+  const acts = {
+    btnReview: () => runReview(false), btnNew: openNew, btnNewClose: () => { state.newOpen = false; renderList(); },
+    btnSampleDoc: () => readNew({ sample: NEW_ID + "_등록증" }), btnPick: () => $("#file").click(),
+    btnRedraft: redraft, btnCopy: async () => { try { await navigator.clipboard.writeText($("#draft").value); toast("문구를 복사했어요"); } catch (err) { $("#draft").select(); toast("문구를 골라 두었어요. Ctrl+C로 복사해 주세요"); } },
+    btnOkay: () => decide("정상"), btnFix: () => decide("보완 요청"), btnUndo: undo,
+    btnSample: () => { state.notice = (window.SAMPLE_NOTICE || "").trim(); $("#notice").value = state.notice; },
+    btnPropose: propose, btnApply: applyProposal, btnDiscard: () => { state.proposal = null; renderRules(); },
+    btnCsv: downloadCsv, reset: resetDemo,
+  };
+  if (id && acts[id]) acts[id]();
 });
-document.getElementById("reset").addEventListener("click", resetDemo);
-// 7) 리허설 장치: 숫자 키 1~9 장면 이동, 0 초기화. 입력칸에 커서가 있으면 무시
 document.addEventListener("keydown", e => {
+  const tr = e.target.closest && e.target.closest("#rows tr");
+  if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); state.selected = tr.dataset.id; renderList(); return; }
   if (e.target.closest("input, textarea, select, [contenteditable]") || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === "0") resetDemo();
-  else if (/^[1-9]$/.test(e.key)) showScene(Number(e.key));
+  else if (/^[1-6]$/.test(e.key)) showScene(Number(e.key));
 });
+document.addEventListener("input", e => {
+  if (e.target.id === "notice") state.notice = e.target.value;
+  const map = { inMonthly: "monthly", inBefore: "before", inAfter: "after" };
+  if (map[e.target.id]) {
+    const v = Math.max(0, Number(e.target.value) || 0); CONFIG.effect[map[e.target.id]] = v;
+    const E = CONFIG.effect, f = document.querySelector(".formula");
+    if (f) f.innerHTML = `월 절감 시간 = 월 신청 ${E.monthly}건 × (${E.before}분 − ${E.after}분) ÷ 60 = <b>${Math.round(E.monthly * (E.before - E.after) / 60)}시간</b> <span class="muted">(입력값으로 다시 계산)</span>`;
+  }
+});
+$("#file").addEventListener("change", e => { const f = e.target.files[0]; if (f) sendFile(f); e.target.value = ""; });
+
 const q = new URLSearchParams(location.search);
-if (q.has("reset")) resetDemo();
 showScene(Number(q.get("scene")) || 1);
+checkLive();
+window.__cases = () => { const V = verdicts(); return allApps().map(a => ({ id: a.id, customer: a.customer, channel: a.channel, sc: a.sc, manager: CONFIG.manager, status: V[a.id] && V[a.id].status, reasons: V[a.id] ? V[a.id].hits.map(h => h.rule.id + " " + h.text) : [] })); };
 </script>
 </body>
 </html>
